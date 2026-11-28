@@ -84,7 +84,7 @@ input.hue{background:linear-gradient(90deg,red,#ff0,lime,cyan,blue,#f0f,red)!imp
 .lane{height:38px;position:relative;border-bottom:1px solid #1f1f27}
 .blk{position:absolute;top:3px;height:32px;border-radius:7px;box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 2px 6px rgba(0,0,0,.4);overflow:hidden;font-size:10px;font-weight:600;color:#fff;padding:2px 6px;cursor:grab;border:1px solid rgba(255,255,255,.18);white-space:nowrap;background-size:auto 100%;background-repeat:repeat-x}
 .blk.sel{outline:2px solid #fff;z-index:2}
-.blk .h{position:absolute;top:0;bottom:0;width:7px;cursor:ew-resize;background:rgba(255,255,255,.25)}.blk .h.l{left:0}.blk .h.r{right:0}
+.blk .h{position:absolute;top:0;bottom:0;width:10px;cursor:ew-resize;background:rgba(255,255,255,.35);z-index:2}.blk .h:hover{background:rgba(255,255,255,.7)}.blk .h.l{left:0}.blk .h.r{right:0}
 .blk.v{background-color:var(--v)}.blk.t{background-color:var(--t)}.blk.f{background-color:var(--f)}.blk.a{background-color:var(--a)}
 .blk .lbl{position:relative;text-shadow:0 1px 2px #000;pointer-events:none}
 .kfd{position:absolute;bottom:2px;width:8px;height:8px;background:#ffcf3d;transform:rotate(45deg);margin-left:-4px;pointer-events:none}
@@ -105,7 +105,7 @@ a.dl{display:block;text-align:center;text-decoration:none;margin-top:8px}
 </head>
 <body>
 <header>
-  <div class="logo">F</div><h1>Frame<b>Up</b> Studio <small>2.4</small></h1>
+  <div class="logo">F</div><h1>Frame<b>Up</b> Studio <small>2.5</small></h1>
   <span class="sp"></span>
   <select id="aspect" style="width:auto"><option value="1080x1080">1:1 · 1080×1080</option><option value="1080x1920">9:16 · 1080×1920</option><option value="1080x1350">4:5 · 1080×1350</option><option value="1920x1080">16:9 · 1920×1080</option></select>
   <button class="btn ic" id="undo" title="Undo (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button class="btn ic" id="redo" title="Redo (Ctrl+Y)"><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
@@ -133,7 +133,7 @@ a.dl{display:block;text-align:center;text-decoration:none;margin-top:8px}
   <div class="view">
     <div class="stage" id="stage"><canvas id="out" width="1080" height="1080"></canvas><div class="empty" id="empty"><strong>Import your clips</strong>Drop videos, photos and a song anywhere</div></div>
     <div class="vbar"><button class="btn ic" id="tostart" title="Go to start (Home)"><svg viewBox="0 0 24 24"><path d="M6 5v14M19 5 9 12l10 7z"/></svg></button><button class="playb" id="play" title="Play (Space)">▶</button>
-<button class="btn" id="split" title="Split clip at playhead (S)"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg>Split</button><button class="btn" id="kfbtn" title="Keyframe the selected clip (K)"><svg viewBox="0 0 24 24"><path d="m12 3 9 9-9 9-9-9z"/></svg>Keyframe</button>
+<button class="btn" id="split" title="Split clip at playhead (S)"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg>Split</button><button class="btn" id="trl" title="Cut away everything before the playhead (Q)">⟦ Trim</button><button class="btn" id="trr" title="Cut away everything after the playhead (W)">Trim ⟧</button><button class="btn" id="kfbtn" title="Keyframe the selected clip (K)"><svg viewBox="0 0 24 24"><path d="m12 3 9 9-9 9-9-9z"/></svg>Keyframe</button>
 <select id="pq" title="Preview quality (export is always full quality)" style="width:auto"><option value="1">Full preview</option><option value="0.5">Fast preview</option></select><span class="time" id="time">0:00.00 / 0:00.00</span></div>
   </div>
   <div class="panel">
@@ -221,7 +221,11 @@ let undoS=[],redoS=[],sel=null,T=0,playing=false,pps=90,uid=1,exporting=false;
 const snap=()=>{undoS.push(JSON.stringify(S));if(undoS.length>80)undoS.shift();redoS=[]};
 const clipLen=c=>(c.out-c.in)/c.speed;
 function layout(){let t=0;for(const c of S.clips){c._s=t;t+=clipLen(c)}return t}
-function total(){const v=layout();let m=v;for(const x of S.texts)m=Math.max(m,x.s+x.d);if(music&&S.clips.length)m=Math.max(m,S.mus.off+music.dur);return Math.max(m,.01)}
+function segs(){if(!music)return[];if(!S.mus.segs)S.mus.segs=[{id:uid++,s:S.mus.off||0,in:0,out:music.dur}];return S.mus.segs}
+const segLen=g=>g.out-g.in,musAt=t=>segs().find(g=>t>=g.s&&t<g.s+segLen(g));
+function musVol(t){const k=(S.mus.vk||[]).slice().sort((a,b)=>a.t-b.t);if(!k.length)return 1;if(t<=k[0].t)return k[0].v;const L=k[k.length-1];if(t>=L.t)return L.v;
+  for(let i=0;i<k.length-1;i++)if(t>=k[i].t&&t<=k[i+1].t)return k[i].v+(k[i+1].v-k[i].v)*(t-k[i].t)/Math.max(1e-6,k[i+1].t-k[i].t);return 1}
+function total(){const v=layout();let m=v;for(const x of S.texts)m=Math.max(m,x.s+x.d);for(const g of segs())m=Math.max(m,g.s+segLen(g));return Math.max(m,.01)}
 const projLen=()=>Math.max(layout(),.01);
 // ---------- WebGL renderer ----------
 const out=$('out'),ctx=out.getContext('2d');
@@ -446,7 +450,7 @@ async function prepImage(f){const el=new Image();el.src=URL.createObjectURL(f);a
 async function importFiles(list){audioCtx();$('empty').hidden=true;const tasks=[];
   for(const f of list){const k=kind(f);if(!k){warn(`“${f.name}” is not a video, photo or song.`);continue}
     if(k==='audio'){const el=new Audio();el.src=URL.createObjectURL(f);el.preload='auto';await new Promise(r=>{el.onloadedmetadata=r;el.onerror=r});if(!el.duration){warn(`Can't read the song “${f.name}”.`);continue}route(el);
-      if(music)music.el.pause();music={el,url:el.src,name:f.name,dur:el.duration||0,file:f,peaks:null};snap();S.mus={off:0,vol:1};S.clips.forEach(c=>c.vol=0);S.beats=[];renderMusic();computePeaks(f);renderTL();continue}
+      if(music)music.el.pause();music={el,url:el.src,name:f.name,dur:el.duration||0,file:f,peaks:null};snap();S.mus={off:0,vol:1,segs:[{id:uid++,s:0,in:0,out:el.duration||0}],vk:[]};S.clips.forEach(c=>c.vol=0);S.beats=[];renderMusic();computePeaks(f);renderTL();continue}
     tasks.push(k==='image'?prepImage(f):prepVideo(f))}   // all videos load / convert at the same time
   for(const t of tasks){const m=await t;if(m){media.push(m);addClip(m);renderBin();renderTL()}}
   renderBin();renderTL()}
@@ -469,7 +473,7 @@ function detectBeats(){if(!music||!music.buf){$('bpm').textContent=music?'Still 
   for(let i=0;i<N;i++){let e=0,el=0;for(let j=i*hop;j<(i+1)*hop;j++){const x=(ch[j]+ch2[j])*.5;lp+=.06*(x-lp);e+=x*x;el+=lp*lp}const E=Math.sqrt(e/hop)+2*Math.sqrt(el/hop);env[i]=Math.max(0,E-prevE);prevE=E}
   const fr=sr/hop;let best=0,bl=0;for(let bpm=70;bpm<=180;bpm+=.5){const lag=fr*60/bpm;let s=0;for(let i=0;i+lag<N;i+=1){s+=env[i]*env[Math.round(i+lag)]}s*=1+(bpm>=85&&bpm<=160?.15:0);if(s>best){best=s;bl=bpm}}
   const per=60/bl;let bp=0,bs=-1;for(let k=0;k<40;k++){const ph=per*k/40;let s=0;for(let t=ph;t<b.duration;t+=per){s+=env[Math.round(t*fr)]||0}if(s>bs){bs=s;bp=ph}}
-  snap();S.beats=[];for(let t=bp;t<b.duration;t+=per)S.beats.push(+(t+S.mus.off).toFixed(3));
+  snap();S.beats=[];for(let t=bp;t<b.duration;t+=per)for(const g of segs())if(t>=g.in&&t<g.out)S.beats.push(+(g.s+t-g.in).toFixed(3));S.beats.sort((a,b)=>a-b);
   $('bpm').textContent=`≈ ${Math.round(bl)} BPM · ${S.beats.length} beats found`;renderTL()}
 $('detect').onclick=detectBeats;
 $('cutbeats').onclick=()=>{if(!S.beats.length||!S.clips.length){$('bpm').textContent='Detect beats and add clips first.';return}snap();const n=+$('every').value,bts=[0,...S.beats.filter(b=>b>.05)];
@@ -489,7 +493,7 @@ function syncMedia(){layout();const [c,i]=clipAt(T),tr=blendTr(T),act=[];if(c)ac
     if(playing&&!frozen){if(el.paused)el.play().catch(()=>{});if(Math.abs(el.currentTime-tgt)>.15)el.currentTime=tgt}
     else{if(!el.paused)el.pause();if(Math.abs(el.currentTime-tgt)>.02&&lastSeek.get(el)!==tgt){lastSeek.set(el,tgt);el.currentTime=tgt}}}
   if(c){const n=S.clips[i+1],m=M(c.m);if(n&&playing&&c._s+clipLen(c)-T<.6&&!els.has(M(n.m).el)){const nm=M(n.m);if(nm.type==='video'&&nm.id!==m.id&&Math.abs(nm.el.currentTime-n.in)>.05)nm.el.currentTime=n.in}}
-  if(music){const el=music.el,mt=T-S.mus.off;el.volume=clamp(S.mus.vol,0,1);if(playing&&mt>=0&&mt<music.dur){if(el.paused)el.play().catch(()=>{});if(Math.abs(el.currentTime-mt)>.08)el.currentTime=mt}else{if(!el.paused)el.pause();if(!playing&&mt>=0)el.currentTime=Math.min(mt,music.dur)}}}
+  if(music){const el=music.el,g=musAt(T);el.volume=clamp(S.mus.vol*musVol(T),0,1);if(g){const mt=g.in+(T-g.s);if(playing){if(el.paused)el.play().catch(()=>{});if(Math.abs(el.currentTime-mt)>.08)el.currentTime=mt}else{if(!el.paused)el.pause();if(Math.abs(el.currentTime-mt)>.02)el.currentTime=mt}}else if(!el.paused)el.pause()}}
 function drawText(x,t){const p=t-x.s;if(p<0||p>=x.d)return;const W=out.width,H=out.height,a=Math.min(1,p/.35),z=Math.min(1,(x.d-p)/.2);
   let sc=1,dy=0,al=1,txt=x.text,dx=0;switch(x.anim){case'pop':sc=EZ.back(a);break;case'fade':al=a;break;case'slide':dy=(1-EZ.out(a))*H*.06;al=a;break;
     case'type':txt=x.text.slice(0,Math.ceil(x.text.length*Math.min(1,p/Math.max(.3,x.d*.6))));break;case'shake':dx=(1-a)*Math.sin(p*90)*W*.02;break;case'zoom':sc=1+(1-EZ.out(a))*.8;al=a;break}
@@ -540,9 +544,9 @@ function renderTL(){const L=total(),wpx=Math.max(L*pps+200,$('scroller').clientW
   $('L-v').innerHTML=S.clips.map(c=>{const m=M(c.m),w=clipLen(c)*pps;return `<div class="blk v${sel&&sel.k==='c'&&sel.id===c.id?' sel':''}" data-k="c" data-id="${c.id}" style="left:${c._s*pps}px;width:${Math.max(6,w)}px;background-image:url(${m?m.th:''})"><span class="lbl">${esc(m?m.name:'')}${c.speed!==1?' · '+c.speed.toFixed(2)+'×':''}</span>${(c.kf||[]).map(k=>`<i class="kfd" style="left:${k.t*pps}px"></i>`).join('')}<div class="h l"></div><div class="h r"></div></div>${c.tr&&c.tr!=='none'?`<i class="trm" style="left:${(c._s+clipLen(c))*pps}px"></i>`:''}`}).join('');
   $('L-t').innerHTML=S.texts.map(x=>`<div class="blk t${sel&&sel.k==='t'&&sel.id===x.id?' sel':''}" data-k="t" data-id="${x.id}" style="left:${x.s*pps}px;width:${Math.max(6,x.d*pps)}px"><span class="lbl">T ${esc(x.text.slice(0,30))}</span><div class="h l"></div><div class="h r"></div></div>`).join('');
   $('L-f').innerHTML=S.fx.map(f=>`<div class="blk f${sel&&sel.k==='f'&&sel.id===f.id?' sel':''}" data-k="f" data-id="${f.id}" style="left:${f.s*pps}px;width:${Math.max(6,f.d*pps)}px"><span class="lbl">${FX[f.t]?FX[f.t][0]:f.t}</span><div class="h r"></div></div>`).join('');
-  let a='';if(music){const w=music.dur*pps;a=`<div class="blk a${sel&&sel.k==='m'?' sel':''}" data-k="m" style="left:${S.mus.off*pps}px;width:${w}px"><canvas class="wave" width="${Math.min(4000,Math.round(w))}" height="32"></canvas><span class="lbl">🎵 ${esc(music.name)}</span></div>`}
+  let a='';if(music){a=segs().map(g=>{const w=segLen(g)*pps;return `<div class="blk a${sel&&sel.k==='m'&&sel.id===g.id?' sel':''}" data-k="m" data-id="${g.id}" style="left:${g.s*pps}px;width:${Math.max(6,w)}px"><canvas class="wave" data-in="${g.in}" data-out="${g.out}" width="${Math.min(4000,Math.max(1,Math.round(w)))}" height="32"></canvas><span class="lbl">🎵 ${esc(music.name)}</span>${(S.mus.vk||[]).filter(k=>k.t>=g.s&&k.t<=g.s+segLen(g)).map(k=>`<i class="kfd" style="left:${(k.t-g.s)*pps}px"></i>`).join('')}<div class="h l"></div><div class="h r"></div></div>`}).join('')}
   a+=S.beats.map(b=>`<i class="bt" style="left:${b*pps}px"></i>`).join('');$('L-a').innerHTML=a;
-  const wv=$('L-a').querySelector('canvas');if(wv&&music.peaks){const g=wv.getContext('2d'),pk=music.peaks;g.fillStyle='#bff5df';for(let i=0;i<wv.width;i++){const v=pk[Math.floor(i/wv.width*pk.length)]||0;g.fillRect(i,16-v*15,1,v*30)}}
+  if(music&&music.peaks)$('L-a').querySelectorAll('canvas').forEach(wv=>{const g=wv.getContext('2d'),pk=music.peaks,a0=+wv.dataset.in/music.dur,a1=+wv.dataset.out/music.dur;g.fillStyle='#bff5df';for(let i=0;i<wv.width;i++){const v=pk[Math.floor((a0+(a1-a0)*i/wv.width)*pk.length)]||0;g.fillRect(i,16-v*15,1,v*30)}});
   renderInsp()}
 $('zoom').oninput=e=>{pps=+e.target.value;renderTL()};
 function seekFromX(x){const r=$('lanes').getBoundingClientRect();T=clamp((x-r.left)/pps,0,total());if(playing)setPlay(false)}
@@ -550,7 +554,7 @@ let drag=null;
 $('lanes').addEventListener('pointerdown',e=>{const b=e.target.closest('.blk');
   if(!b){seekFromX(e.clientX);drag={seek:1};$('lanes').setPointerCapture(e.pointerId);if(!e.target.closest('.ruler')){sel=null;renderTL()}return}
   const k=b.dataset.k,id=+b.dataset.id,edge=e.target.classList.contains('h')?(e.target.classList.contains('l')?'l':'r'):null;
-  sel={k,id};snap();const o=k==='c'?S.clips.find(c=>c.id===id):k==='t'?S.texts.find(x=>x.id===id):k==='f'?S.fx.find(f=>f.id===id):null;
+  sel={k,id};snap();const o=k==='c'?S.clips.find(c=>c.id===id):k==='t'?S.texts.find(x=>x.id===id):k==='f'?S.fx.find(f=>f.id===id):k==='m'?segs().find(g=>g.id===id):null;
   drag={k,id,edge,x0:e.clientX,o:o?JSON.parse(JSON.stringify(o)):null,mo:S.mus.off,moved:false};$('lanes').setPointerCapture(e.pointerId);renderTL()});
 $('lanes').addEventListener('pointermove',e=>{if(!drag)return;if(drag.seek){seekFromX(e.clientX);return}
   const dt=(e.clientX-drag.x0)/pps;if(Math.abs(e.clientX-drag.x0)>3)drag.moved=true;if(!drag.moved)return;
@@ -559,7 +563,8 @@ $('lanes').addEventListener('pointermove',e=>{if(!drag)return;if(drag.seek){seek
     else{layout();const cx=c._s+clipLen(c)/2+dt*0,px=(e.clientX-$('lanes').getBoundingClientRect().left)/pps;let idx=S.clips.findIndex(o=>px<o._s+clipLen(o)/2);if(idx<0)idx=S.clips.length-1;const cur=S.clips.indexOf(c);if(idx!==cur){S.clips.splice(cur,1);S.clips.splice(idx,0,c)}}}
   else if(drag.k==='t'){const x=S.texts.find(x=>x.id===drag.id);if(drag.edge==='l'){const ns=clamp(drag.o.s+dt,0,drag.o.s+drag.o.d-.1);x.d=drag.o.d+(drag.o.s-ns);x.s=ns}else if(drag.edge==='r')x.d=Math.max(.1,drag.o.d+dt);else x.s=Math.max(0,drag.o.s+dt)}
   else if(drag.k==='f'){const f=S.fx.find(f=>f.id===drag.id);if(drag.edge==='r')f.d=Math.max(.05,drag.o.d+dt);else f.s=Math.max(0,drag.o.s+dt)}
-  else if(drag.k==='m'){const d=Math.max(-music.dur+.5,drag.mo+dt)-S.mus.off;S.mus.off+=d;S.beats=S.beats.map(b=>+(b+d).toFixed(3))}
+  else if(drag.k==='m'){const g=segs().find(g=>g.id===drag.id);if(g){const o=drag.o;if(drag.edge==='l'){g.in=clamp(o.in+dt,0,g.out-.1);g.s=o.s+(g.in-o.in)}else if(drag.edge==='r')g.out=clamp(o.out+dt,g.in+.1,music.dur);
+    else{const ns=Math.max(-(segLen(g))+.3,o.s+dt),d=ns-g.s;g.s=ns;if(segs().length===1){S.beats=S.beats.map(b=>+(b+d).toFixed(3));(S.mus.vk||[]).forEach(k=>k.t+=d)}}}}
   renderTL()});
 $('lanes').addEventListener('pointerup',()=>{if(drag&&!drag.seek&&!drag.moved)undoS.pop();drag=null});
 // ---------- inspector ----------
@@ -607,20 +612,36 @@ function renderInsp(){try{if(ccG==='clip')syncCC()}catch(e){}const box=$('p-insp
     const ae=FX[f.t][3]==='ae';box.innerHTML=`<h4>${FX[f.t][0]}</h4>${rowR('f-i',ae?'Zoom amount':'Strength',.1,ae?4:2,.05,f.i)}${rowR('f-d','Length',.05,4,.05,f.d,'s')}${ae?rowR('f-mb','Motion blur',0,3,.05,f.mb??1)+rowR('f-ax','Zoom point X',-.5,.5,.01,f.ax||0)+rowR('f-ay','Zoom point Y',-.5,.5,.01,f.ay||0)+'<p class="note">Tip: click on the preview to set the zoom point.</p><div class="grid2" style="margin-top:4px"><button class="btn sm" id="f-ease">Ease: '+(f.t)+'</button><button class="btn sm" id="f-c">Center point</button></div>':''}<button class="btn" id="f-del" style="width:100%;margin-top:6px">Delete effect</button>`;
     bindR('f-i',v=>f.i=v);bindR('f-d',v=>f.d=v);if(ae){bindR('f-mb',v=>f.mb=v);bindR('f-ax',v=>f.ax=v);bindR('f-ay',v=>f.ay=v);
       const ks=Object.keys(FX).filter(k=>FX[k][3]==='ae');$('f-ease').textContent='Type: '+FX[f.t][0]+' ⟳';$('f-ease').onclick=()=>{snap();f.t=ks[(ks.indexOf(f.t)+1)%ks.length];renderTL()};$('f-c').onclick=()=>{snap();f.ax=0;f.ay=0;renderTL()}}$('f-del').onclick=delSel;return}
-  if(sel.k==='m'){box.innerHTML=`<h4>Music</h4><p class="note">Drag the green block to move the song. Volume is in the Media tab.</p>`}}
+  if(sel.k==='m'){const g=segs().find(g=>g.id===sel.id);if(!g){sel=null;return renderInsp()}const kAt=(S.mus.vk||[]).find(k=>Math.abs(k.t-T)<.03);
+    box.innerHTML=`<h4>Music part</h4><p class="note">${fmt(g.in)} → ${fmt(g.out)} of the song. Drag the middle to move it, drag the edges to make it shorter. S splits, Q / W trim to the playhead.</p>
+    ${rowR('mu-v','Volume (all)',0,1.5,.01,S.mus.vol)}
+    <h4>Volume keyframes ${kAt?'· <span style="color:#ffcf3d">◆ here</span>':''}</h4>
+    <div class="row kf"><label for="mu-k">At playhead</label><input type="range" id="mu-k" min="0" max="1.5" step=".01" value="${musVol(T)}"><output>${musVol(T).toFixed(2)}</output><button class="kfb${kAt?' on':''}" id="mu-kb" title="Keyframe (K)">◆</button></div>
+    <div class="grid2"><button class="btn sm" id="mu-fi">Fade in 1s</button><button class="btn sm" id="mu-fo">Fade out 1s</button><button class="btn sm" id="mu-kc">Clear keyframes</button><button class="btn sm" id="mu-del">Delete this part</button></div>
+    <p class="note">Move the playhead, press ◆, then drag "At playhead" – like volume keyframes in After Effects.</p>`;
+    bindR('mu-v',v=>{S.mus.vol=v});$('mu-kb').onclick=()=>{musKey()};
+    const ki=$('mu-k');ki.onpointerdown=snap;ki.oninput=()=>{S.mus.vk=S.mus.vk||[];let k=S.mus.vk.find(k=>Math.abs(k.t-T)<.03);if(!k){k={t:+T.toFixed(3),v:0};S.mus.vk.push(k)}k.v=+ki.value;ki.nextElementSibling.textContent=(+ki.value).toFixed(2);renderTLsoft()};
+    $('mu-fi').onclick=()=>musFade('in');$('mu-fo').onclick=()=>musFade('out');$('mu-kc').onclick=()=>{snap();S.mus.vk=[];renderTL()};$('mu-del').onclick=delSel}}
 function setProp(c,p,v){const u=clamp(T-c._s,0,clipLen(c));c.kf=c.kf||[];const has=c.kf.some(k=>k[p]!==undefined);
   if(!has){c.base[p]=v;return}let k=c.kf.find(k=>Math.abs(k.t-u)<.03);if(!k){k={t:+u.toFixed(3),e:'ease'};c.kf.push(k)}k[p]=v;renderTLsoft()}
 function toggleKf(c,p){const u=clamp(T-c._s,0,clipLen(c));c.kf=c.kf||[];let k=c.kf.find(k=>Math.abs(k.t-u)<.03);
   if(k&&k[p]!==undefined){delete k[p];if(Object.keys(k).filter(x=>!['t','e'].includes(x)).length===0)c.kf.splice(c.kf.indexOf(k),1);return}
   const v=kfVal(c,p,u);if(!k){k={t:+u.toFixed(3),e:'ease'};c.kf.push(k)}k[p]=v}
-function keyAll(){const [c]=clipAt(T);const t=sel&&sel.k==='c'?S.clips.find(x=>x.id===sel.id):c;if(!t)return;sel={k:'c',id:t.id};snap();const u=clamp(T-t._s,0,clipLen(t));t.kf=t.kf||[];
+function keyAll(){if(sel&&sel.k==='m'){musKey();return}const [c]=clipAt(T);const t=sel&&sel.k==='c'?S.clips.find(x=>x.id===sel.id):c;if(!t)return;sel={k:'c',id:t.id};snap();const u=clamp(T-t._s,0,clipLen(t));t.kf=t.kf||[];
   let k=t.kf.find(k=>Math.abs(k.t-u)<.03);if(!k){k={t:+u.toFixed(3),e:'ease'};t.kf.push(k)}for(const [p] of PROPS)if(p!=='op')k[p]=kfVal(t,p,u);renderTL()}
+function musKey(){if(!music)return;snap();S.mus.vk=S.mus.vk||[];const k=S.mus.vk.find(k=>Math.abs(k.t-T)<.03);if(k)S.mus.vk.splice(S.mus.vk.indexOf(k),1);else S.mus.vk.push({t:+T.toFixed(3),v:+musVol(T).toFixed(2)});renderTL()}
+function musFade(type,len=1){const g=sel&&sel.k==='m'?segs().find(g=>g.id===sel.id):musAt(T)||segs()[0];if(!g)return;snap();S.mus.vk=S.mus.vk||[];const a=g.s,b=g.s+segLen(g);
+  const add=(t,v)=>{S.mus.vk=S.mus.vk.filter(k=>Math.abs(k.t-t)>.03);S.mus.vk.push({t:+t.toFixed(3),v})};if(type==='in'){add(a,0);add(Math.min(b,a+len),1)}else{add(Math.max(a,b-len),1);add(b,0)}renderTL()}
 $('kfbtn').onclick=keyAll;
 function delSel(){if(!sel)return;snap();if(sel.k==='c')S.clips=S.clips.filter(c=>c.id!==sel.id);if(sel.k==='t')S.texts=S.texts.filter(x=>x.id!==sel.id);if(sel.k==='f')S.fx=S.fx.filter(f=>f.id!==sel.id);
-  if(sel.k==='m'&&music){music.el.pause();music=null;S.beats=[];renderMusic()}sel=null;renderTL()}
-function split(){layout();const [c,i]=clipAt(T);if(!c)return;const u=T-c._s;if(u<.05||clipLen(c)-u<.05)return;snap();const n=JSON.parse(JSON.stringify(c));n.id=uid++;
+  if(sel.k==='m'&&music){S.mus.segs=segs().filter(g=>g.id!==sel.id);if(!S.mus.segs.length){music.el.pause();music=null;S.beats=[];renderMusic()}}sel=null;renderTL()}
+function splitMusic(){const g=musAt(T);if(!g)return false;const u=T-g.s;if(u<.05||segLen(g)-u<.05)return false;snap();const n={...g,id:uid++,s:+T.toFixed(3),in:g.in+u};g.out=g.in+u;const L=segs();L.splice(L.indexOf(g)+1,0,n);sel={k:'m',id:n.id};renderTL();return true}
+function trimTo(side){layout();if(sel&&sel.k==='m'){const g=segs().find(g=>g.id===sel.id);if(!g||T<g.s||T>g.s+segLen(g))return;snap();if(side==='l'){const u=T-g.s;g.in+=u;g.s=T}else g.out=g.in+(T-g.s);renderTL();return}
+  const c=sel&&sel.k==='c'?S.clips.find(c=>c.id===sel.id):clipAt(T)[0];if(!c)return;const u=T-c._s;if(u<=.05||clipLen(c)-u<=.05)return;snap();sel={k:'c',id:c.id};
+  if(side==='l'){c.in+=u*c.speed;c.kf=(c.kf||[]).filter(k=>k.t>=u).map(k=>({...k,t:k.t-u}));T=c._s}else{c.out=c.in+u*c.speed;c.kf=(c.kf||[]).filter(k=>k.t<=u)}renderTL()}
+function split(){layout();if(sel&&sel.k==='m'){splitMusic();return}const [c,i]=clipAt(T);if(!c){splitMusic();return}const u=T-c._s;if(u<.05||clipLen(c)-u<.05)return;snap();const n=JSON.parse(JSON.stringify(c));n.id=uid++;
   const cut=c.in+u*c.speed;c.out=cut;n.in=cut;n.kf=(c.kf||[]).filter(k=>k.t>u).map(k=>({...k,t:k.t-u}));c.kf=(c.kf||[]).filter(k=>k.t<=u);n.tr=c.tr;c.tr='none';S.clips.splice(i+1,0,n);sel={k:'c',id:n.id};renderTL()}
-$('split').onclick=split;
+$('split').onclick=split;$('trl').onclick=()=>trimTo('l');$('trr').onclick=()=>trimTo('r');
 // ---------- side panels ----------
 document.querySelectorAll('.tabs').forEach(g=>g.onclick=e=>{const b=e.target.closest('button');if(!b)return;g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
   const panel=g.parentElement;panel.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id===b.dataset.t))});
@@ -653,7 +674,7 @@ $('file').onchange=e=>{importFiles([...e.target.files]);e.target.value=''};
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer.files.length)importFiles([...e.dataTransfer.files])});
 // ---------- keys ----------
 document.addEventListener('keydown',e=>{if(e.target.matches('input[type=text],textarea,input[type=number]'))return;if(e.target.matches('select'))return;
-  const k=e.key.toLowerCase();if(e.code==='Space'){e.preventDefault();setPlay(!playing)}else if(k==='s'&&!e.ctrlKey)split();else if(k==='k')keyAll();
+  const k=e.key.toLowerCase();if(e.code==='Space'){e.preventDefault();setPlay(!playing)}else if(k==='s'&&!e.ctrlKey)split();else if(k==='q')trimTo('l');else if(k==='w')trimTo('r');else if(k==='k')keyAll();
   else if(k==='b'){snap();S.beats.push(+T.toFixed(3));S.beats.sort((a,b)=>a-b);renderTL()}else if(k==='delete'||k==='backspace')delSel();
   else if((e.ctrlKey||e.metaKey)&&k==='z'){e.preventDefault();e.shiftKey?$('redo').click():$('undo').click()}else if((e.ctrlKey||e.metaKey)&&k==='y')$('redo').click();
   else if(k==='arrowright'){T=Math.min(total(),T+1/30)}else if(k==='arrowleft'){T=Math.max(0,T-1/30)}else if(k==='home')T=0});
