@@ -59,7 +59,7 @@ h4{font-size:11px;color:var(--dim);font-weight:600;margin:12px 0 6px;text-transf
 .vbar{display:flex;align-items:center;gap:8px;padding:6px 10px;border-top:1px solid var(--line);flex:none}
 .vbar .time{font-variant-numeric:tabular-nums;color:var(--dim);margin-left:auto}
 .empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--dim);gap:6px;pointer-events:none;text-align:center}
-.empty strong{color:var(--ink);font-size:18px}
+.empty strong{color:var(--ink);font-size:18px}.empty[hidden]{display:none}
 .tl{flex:none;height:252px;margin:0 8px 8px;background:var(--p1);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;min-height:0}
 .tlbar{display:flex;align-items:center;gap:6px;padding:6px 10px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .tlbar .kbd{font-size:10px;color:var(--dim)}
@@ -241,7 +241,8 @@ async function importFiles(list){
     if(f.type.startsWith('video')){const el=document.createElement('video');el.src=url;el.playsInline=true;el.preload='auto';el.crossOrigin='anonymous';
       await new Promise(r=>{el.onloadeddata=r;el.onerror=r;setTimeout(r,8000)});
       if(!el.videoWidth){warn(`“${f.name}” can't be opened here. It's probably HEVC/H.265: run it through the FrameUp Method (or export it as H.264) first.`);continue}
-      const m={id:uid++,type:'video',name:f.name,el,dur:el.duration||0,w:el.videoWidth,h:el.videoHeight};
+      if(!isFinite(el.duration)){el.currentTime=1e7;await new Promise(r=>{el.ondurationchange=()=>isFinite(el.duration)&&r();setTimeout(r,3000)})}
+      const m={id:uid++,type:'video',name:f.name,el,dur:isFinite(el.duration)?el.duration:3,w:el.videoWidth,h:el.videoHeight};
       el.currentTime=Math.min(.5,m.dur/2);await new Promise(r=>{el.onseeked=r;setTimeout(r,800)});m.th=thumb(el,m.w,m.h);route(el);media.push(m);addClip(m)}}
   renderBin();renderTL();}
 function warn(t){const n=document.createElement('p');n.className='note';n.style.color='#ffb38f';n.textContent='⚠ '+t;$('p-media').insertBefore(n,$('bin'));setTimeout(()=>n.remove(),12000)}
