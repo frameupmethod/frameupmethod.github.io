@@ -84,6 +84,7 @@ input.hue{background:linear-gradient(90deg,red,#ff0,lime,cyan,blue,#f0f,red)!imp
 .lane{height:38px;position:relative;border-bottom:1px solid #1f1f27}
 .blk{position:absolute;top:3px;height:32px;border-radius:7px;box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 2px 6px rgba(0,0,0,.4);overflow:hidden;font-size:10px;font-weight:600;color:#fff;padding:2px 6px;cursor:grab;border:1px solid rgba(255,255,255,.18);white-space:nowrap;background-size:auto 100%;background-repeat:repeat-x}
 .blk.sel{outline:2px solid #fff;z-index:2}
+.scroller.dropon{outline:2px dashed #ff7a2c;outline-offset:-2px;background:rgba(255,122,44,.06)}
 .blk .h{position:absolute;top:0;bottom:0;width:10px;cursor:ew-resize;background:rgba(255,255,255,.35);z-index:2}.blk .h:hover{background:rgba(255,255,255,.7)}.blk .h.l{left:0}.blk .h.r{right:0}
 .blk.v{background-color:var(--v)}.blk.t{background-color:var(--t)}.blk.f{background-color:var(--f)}.blk.a{background-color:var(--a)}
 .blk .lbl{position:relative;text-shadow:0 1px 2px #000;pointer-events:none}
@@ -105,7 +106,7 @@ a.dl{display:block;text-align:center;text-decoration:none;margin-top:8px}
 </head>
 <body>
 <header>
-  <div class="logo">F</div><h1>Frame<b>Up</b> Studio <small>2.7</small></h1>
+  <div class="logo">F</div><h1>Frame<b>Up</b> Studio <small>2.8</small></h1>
   <span class="sp"></span>
   <select id="aspect" style="width:auto"><option value="1080x1080">1:1 · 1080×1080</option><option value="1080x1920">9:16 · 1080×1920</option><option value="1080x1350">4:5 · 1080×1350</option><option value="1920x1080">16:9 · 1920×1080</option></select>
   <button class="btn ic" id="undo" title="Undo (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button class="btn ic" id="redo" title="Redo (Ctrl+Y)"><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
@@ -506,10 +507,12 @@ function drawText(x,t){const p=t-x.s;if(p<0||p>=x.d)return;const W=out.width,H=o
     ctx.shadowColor='rgba(0,0,0,.5)';ctx.shadowBlur=fs*.15;ctx.fillStyle=x.color;ctx.fillText(ln,0,y);ctx.shadowBlur=0});ctx.restore()}
 function blendTr(t){for(let k=0;k<S.clips.length-1;k++){const c=S.clips[k];if(!BLEND.has(c.tr))continue;const d=c.trd||.4,cut=c._s+clipLen(c);if(t>=cut-d/2&&t<cut+d/2)return{a:c,b:S.clips[k+1],p:(t-(cut-d/2))/d,type:c.tr}}return null}
 const CC_KEYS=n=>[0,1,2,3,4,5,6].map(i=>n+i);
+const fcv=document.createElement('canvas'),fcx=fcv.getContext('2d');   // frames go through a 2D canvas: some GPUs (HEVC) give WebGL a black frame
 function drawClip(c,f,o,W,H,q){const m=M(c.m),el=m.el,ok=m.type==='image'?el.complete:el.readyState>=2;if(!ok)return;
   const u=clamp(T-c._s,0,clipLen(c)),cc=ccOff?CC0():Object.assign(CC0(),S.cc,c.cc||{}),sc=kfVal(c,'sc',u),x=kfVal(c,'x',u),y=kfVal(c,'y',u),r=kfVal(c,'r',u),op=kfVal(c,'op',u);
   gl.viewport(0,0,W,H);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.bindTexture(gl.TEXTURE_2D,tex);
-  try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,el)}catch(e){}
+  let src=el;if(m.type==='video'){const k=Math.min(1,1920/Math.max(m.w||1,m.h||1)),w=Math.max(2,Math.round((m.w||2)*k)),h=Math.max(2,Math.round((m.h||2)*k));if(fcv.width!==w||fcv.height!==h){fcv.width=w;fcv.height=h}fcx.drawImage(el,0,0,w,h);src=fcv}
+  try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,src)}catch(e){}
   const set={sc:sc*f.sc*(o.sc||1),rot:r*Math.PI/180+f.rot+(o.rot||0),rgb:f.rgb+cc.ca*.005,zb:f.zb+(o.zb||0),fl:f.fl+(o.fl||0),bk:f.bk,gw:f.gw+cc.blm*.7,px:f.px*q,inv:f.inv,mir:f.mir,bwh:f.bwh,scn:f.scn,lb:f.lb,lk:f.lk,gb:f.gb+(o.gb||0),al:1,exp_:cc.exp+f.ex,
     hl:cc.hl,sd:cc.sd,wh:cc.wh,bl:cc.bl,gm:cc.gm,vb:cc.vb,hu:cc.hu,hu2:f.hu,sep:f.sep,shh:cc.shh,sha:cc.sha,hih:cc.hih,hia:cc.hia,cl:cc.cl,con:cc.con,sat:cc.sat,tmp:cc.tmp,tnt:cc.tnt,fade:cc.fade,vig:cc.vig,grn:cc.grn,shp:cc.shp,dh:cc.dh,hal:cc.hal,tm:T%10};
   const mk=c.mask||{},cr=c.crop||{};set.mk=mk.t||0;set.mf=mk.f??.05;set.mi=mk.inv?1:0;set.mr=(mk.r||0)*Math.PI/180;
@@ -673,8 +676,8 @@ $('redo').onclick=()=>{const s=redoS.pop();if(!s)return;undoS.push(JSON.stringif
 $('aspect').onchange=()=>{try{localStorage.setItem('fu2-aspect',$('aspect').value)}catch(e){}};try{const a=localStorage.getItem('fu2-aspect');if(a)$('aspect').value=a}catch(e){}
 // ---------- files ----------
 $('file').onchange=e=>{importFiles([...e.target.files]);e.target.value=''};
-addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();const mid=e.dataTransfer.getData('fu/media');
-  if(mid){const m=M(+mid);if(!m||!e.target.closest('#lanes'))return;layout();const px=(e.clientX-$('lanes').getBoundingClientRect().left)/pps;snap();addClip(m,true);const c=S.clips.pop();
+addEventListener('dragover',e=>{e.preventDefault();$('scroller').classList.toggle('dropon',!!e.target.closest('#scroller'))});addEventListener('dragleave',e=>{if(!e.relatedTarget)$('scroller').classList.remove('dropon')});addEventListener('drop',e=>{e.preventDefault();$('scroller').classList.remove('dropon');const mid=e.dataTransfer.getData('fu/media');
+  if(mid){const m=M(+mid);if(!m||!e.target.closest('#scroller'))return;$('scroller').classList.remove('dropon');layout();const px=(e.clientX-$('lanes').getBoundingClientRect().left)/pps;snap();addClip(m,true);const c=S.clips.pop();
     let idx=S.clips.findIndex(o=>px<o._s+clipLen(o)/2);if(idx<0)idx=S.clips.length;S.clips.splice(idx,0,c);sel={k:'c',id:c.id};renderTL();return}
   if(e.dataTransfer.files.length)importFiles([...e.dataTransfer.files])});
 // ---------- keys ----------
