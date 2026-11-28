@@ -105,7 +105,7 @@ a.dl{display:block;text-align:center;text-decoration:none;margin-top:8px}
 </head>
 <body>
 <header>
-  <div class="logo">F</div><h1>Frame<b>Up</b> Studio <small>2.2</small></h1>
+  <div class="logo">F</div><h1>Frame<b>Up</b> Studio <small>2.3</small></h1>
   <span class="sp"></span>
   <select id="aspect" style="width:auto"><option value="1080x1080">1:1 · 1080×1080</option><option value="1080x1920">9:16 · 1080×1920</option><option value="1080x1350">4:5 · 1080×1350</option><option value="1920x1080">16:9 · 1920×1080</option></select>
   <button class="btn ic" id="undo" title="Undo (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button class="btn ic" id="redo" title="Redo (Ctrl+Y)"><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
@@ -385,12 +385,25 @@ const Engine = {
 };
 
 let convQ=Promise.resolve();
-function convertFile(f,card){return convQ=convQ.then(async()=>{
+const isApp=/^(127\.0\.0\.1|localhost)$/.test(location.hostname);const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function nativeConvert(f,card){const j=async u=>(await fetch(u,{cache:'no-store'})).json();
+  let st=await j('/__ff?start=1');while(st.state==='downloading'){card('Getting fast converter (one time, ~140 MB) '+Math.round(st.p*100)+'%',st.p);await wait(500);st=await j('/__ff')}
+  if(st.state!=='ready')throw new Error('native:'+st.err);
+  card('Sending to converter…',0);const {id}=await (await fetch('/__convert?name='+encodeURIComponent(f.name),{method:'POST',body:f})).json();
+  for(;;){const s=await j('/__job?id='+id);if(s.state==='error')throw new Error('native:'+s.err);if(s.state==='done')break;card(s.state==='queued'?'Waiting…':'Converting (fast) '+Math.round(s.p*100)+'%',s.p);await wait(300)}
+  const b=await (await fetch('/__out?id='+id)).blob();return new File([b],f.name.replace(/\.\w+$/,'')+'.mp4',{type:'video/mp4'})}
+function convertFile(f,card){if(isApp)return nativeConvert(f,card).catch(e=>{console.warn(e);return wasmConvert(f,card)});return wasmConvert(f,card)}
+function wasmConvert(f,card){return convQ=convQ.then(async()=>{
   const ext=(f.name.match(/\.\w+$/)||['.mp4'])[0].toLowerCase(),inN='in'+ext,outN='out.mp4';
   card('Starting converter…',0);
   await Engine.load(t=>card(t,0));let dur=0;
   Engine.onLog=m=>{const d=/Duration: (\d+):(\d+):([\d.]+)/.exec(m);if(d)dur=+d[1]*3600+ +d[2]*60+ +d[3];const tm=/time=(\d+):(\d+):([\d.]+)/.exec(m);if(tm&&dur)card('Converting…',Math.min(1,(+tm[1]*3600+ +tm[2]*60+ +tm[3])/dur))};
   await Engine.write(inN,new Uint8Array(await f.arrayBuffer()));
+  let probe='';const lg=Engine.onLog;Engine.onLog=m=>{probe+=m+'\n';lg(m)};await Engine.exec(['-hide_banner','-i',inN]).catch(()=>{});Engine.onLog=lg;
+  if(/Video: h264/.test(probe)&&!/yuv444|10le/.test(probe)){card('Quick re-pack…',0);
+    const c=await Engine.exec(['-hide_banner','-i',inN,'-map','0:v:0','-map','0:a:0?','-c:v','copy','-c:a','aac','-b:a','192k','-movflags','+faststart',outN]).catch(()=>1);
+    if(c===0){const data=await Engine.read(outN);await Engine.del(outN);const nf=new File([data],f.name.replace(/\.\w+$/,'')+'.mp4',{type:'video/mp4'});
+      const ok=await loadVideo(nf);if(ok){await Engine.del(inN);Engine.onLog=null;return nf}}}
   const code=await Engine.exec(['-hide_banner','-i',inN,'-map','0:v:0','-map','0:a:0?','-vf',"scale='if(gt(iw,ih),-2,min(1080,iw))':'if(gt(iw,ih),min(1080,ih),-2)':flags=bicubic,format=yuv420p",
     '-c:v','libx264','-preset','ultrafast','-crf','17','-g','15','-c:a','aac','-b:a','192k','-movflags','+faststart',outN]);
   if(code!==0)throw new Error('convert failed');const data=await Engine.read(outN);await Engine.del(inN);await Engine.del(outN);Engine.onLog=null;
