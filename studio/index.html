@@ -106,7 +106,7 @@ a.dl{display:block;text-align:center;text-decoration:none;margin-top:8px}
 </head>
 <body>
 <header>
-  <div class="logo">F</div><h1>Frame<b>Up</b> Studio <small>3.1</small></h1>
+  <div class="logo">F</div><h1>Frame<b>Up</b> Studio <small>3.2</small></h1>
   <span class="sp"></span>
   <select id="aspect" style="width:auto"><option value="1080x1080">1:1 · 1080×1080</option><option value="1080x1920">9:16 · 1080×1920</option><option value="1080x1350">4:5 · 1080×1350</option><option value="1920x1080">16:9 · 1920×1080</option></select>
   <button class="btn ic" id="undo" title="Undo (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button class="btn ic" id="redo" title="Redo (Ctrl+Y)"><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
@@ -189,7 +189,9 @@ const FX={aein:['Smooth zoom in','AE ease + motion blur',.6,'ae'],aeout:['Smooth
  shake:['Shake','camera shake',.4,'motion'],hardshake:['Hard shake','heavy impact',.35,'motion'],wiggle:['Wiggle','slow handheld drift',1.5,'motion'],spin:['Spin','rotate + blur',.4,'motion'],
  flash:['White flash','hit on the beat',.2,'light'],black:['Black flash','dip to black',.25,'light'],strobe:['Strobe','fast flicker',.5,'light'],glow:['Glow','bright bloom',.4,'light'],leak:['Light leak','warm film burn',.8,'light'],expo:['Exposure hit','overexposed pulse',.3,'light'],
  rgb:['RGB split','color glitch',.3,'glitch'],glitch:['Glitch','jumps + blocks',.35,'glitch'],vhs:['VHS','scanlines + noise',1,'glitch'],pixel:['Pixelate','mosaic blocks',.4,'glitch'],invert:['Invert','negative flash',.15,'glitch'],
- blur:['Zoom blur','blur burst',.3,'blur'],gblur:['Blur','soft blur in/out',.5,'blur'],bw:['B&W hit','drop the color',.4,'style'],mirror:['Mirror','symmetry split',1,'style'],bars:['Cinema bars','letterbox',2,'style'],flicker:['Flicker','old film light',1,'light'],huecycle:['Hue cycle','rainbow colors',1.5,'style'],chroma:['Chroma shake','RGB + shake',.4,'glitch'],dream:['Dream','soft glow blur',1,'blur'],sepia:['Sepia hit','old photo tone',.6,'style']};
+ blur:['Zoom blur','blur burst',.3,'blur'],gblur:['Blur','soft blur in/out',.5,'blur'],bw:['B&W hit','drop the color',.4,'style'],mirror:['Mirror','symmetry split',1,'style'],bars:['Cinema bars','letterbox',2,'style'],flicker:['Flicker','old film light',1,'light'],huecycle:['Hue cycle','rainbow colors',1.5,'style'],chroma:['Chroma shake','RGB + shake',.4,'glitch'],dream:['Dream','soft glow blur',1,'blur'],sepia:['Sepia hit','old photo tone',.6,'style'],
+ fadein:['Fade in','from black',.5,'light'],fadeout:['Fade out','to black',.5,'light'],blurin:['Blur in','sharpens up',.5,'blur'],blurout:['Blur out','gets blurry',.5,'blur'],
+ satpop:['Color pop','saturation hit',.4,'style'],vigpulse:['Vignette pulse','dark edges pump',.4,'light'],quake:['Earthquake','heavy slow shake',.8,'motion'],ghost:['Ghost','RGB + glow trail',.5,'glitch']};
 const TR={none:['None',''],flash:['Flash','white hit'],black:['Dip black','fade through black'],zoom:['Zoom in','zoom blur push'],zoomout:['Zoom out','pull back'],whip:['Whip pan','fast slide'],slideup:['Slide up','vertical whip'],
  spin:['Spin','rotation'],glitch:['Glitch','RGB jump'],pixel:['Pixelate','mosaic swap'],blur:['Blur','soft blur swap'],leak:['Light leak','film burn'],fade:['Soft fade','gentle dip'],
  dissolve:['Cross dissolve','blend both clips'],blurx:['Blur dissolve','blurry blend'],zoomx:['Zoom dissolve','push + blend'],flashx:['Flash dissolve','bright blend'],
@@ -198,7 +200,7 @@ const TR={none:['None',''],flash:['Flash','white hit'],black:['Dip black','fade 
 const BLEND=new Set(['dissolve','blurx','zoomx','flashx','slidel','slider','slideu','slided','wipel','circle','diag','spinx']);
 const TXT={title:['Title','big bold',{text:'YOUR TEXT',size:120,font:'Anton',color:'#ffffff',stroke:8,anim:'pop'}],sub:['Subtitle','clean caption',{text:'Your caption here',size:56,font:'Poppins',color:'#ffffff',stroke:0,anim:'fade',bg:1}],name:['Name tag','edit credit',{text:'@frameupmethod',size:48,font:'Poppins',color:'#ff7a2c',stroke:0,anim:'slide'}],type:['Typewriter','letters appear',{text:'he knew…',size:72,font:'Bebas Neue',color:'#ffffff',stroke:0,anim:'type'}]};
 const ANIMS={none:'None',pop:'Pop',fade:'Fade',slide:'Slide up',type:'Typewriter',shake:'Shake in',zoom:'Zoom out'};
-const EASES={linear:'Linear',ease:'Easy ease',in:'Ease in',out:'Ease out',back:'Overshoot'};
+const EASES={linear:'Linear',ease:'Easy ease',strong:'Strong ease (AE 90%)',velo:'Velocity (slow-fast-slow)',in:'Ease in',out:'Ease out',snap:'Snap (fast out)',back:'Overshoot',hold:'Hold (jump)'};
 const CC=[['exp','Exposure',-1,1,'Light'],['con','Contrast',-1,1,'Light'],['hl','Highlights',-1,1,'Light'],['sd','Shadows',-1,1,'Light'],['wh','Whites',-1,1,'Light'],['bl','Blacks',-1,1,'Light'],['gm','Midtones',-1,1,'Light'],
  ['tmp','Temperature',-1,1,'Color'],['tnt','Tint',-1,1,'Color'],['sat','Saturation',-1,1,'Color'],['vb','Vibrance',-1,1,'Color'],['hu','Hue shift',-1,1,'Color'],
  ['shh','Shadow color',0,1,'Split toning'],['sha','Shadow amount',0,1,'Split toning'],['hih','Highlight color',0,1,'Split toning'],['hia','Highlight amount',0,1,'Split toning'],
@@ -232,7 +234,7 @@ const projLen=()=>Math.max(layout(),.01);
 const out=$('out'),ctx=out.getContext('2d');
 const glc=document.createElement('canvas'),gl=glc.getContext('webgl',{premultipliedAlpha:false,preserveDrawingBuffer:true});
 const VS='attribute vec2 p;varying vec2 u;void main(){u=p*.5+.5;gl_Position=vec4(p,0,1);}';
-const FS=`precision highp float;varying vec2 u;uniform sampler2D t;uniform vec2 vs,os,off,zc,mc,ms;uniform vec4 crp;uniform float bs[7],bls[7],bcn[7];uniform float mk,mf,mi,mr,dh,hal,hu2,sep,hl,sd,wh,bl,gm,vb,hu,shh,sha,hih,hia,cl,sc,rot,rgb,zb,fl,bk,gw,al,exp_,con,sat,tmp,tnt,fade,vig,grn,shp,tm,px,inv,mir,bwh,scn,lb,lk,gb;
+const FS=`precision highp float;varying vec2 u;uniform sampler2D t;uniform vec2 vs,os,off,zc,mc,ms,dbv;uniform vec4 crp;uniform float bs[7],bls[7],bcn[7];uniform float mk,mf,mi,mr,dh,hal,hu2,sep,hl,sd,wh,bl,gm,vb,hu,shh,sha,hih,hia,cl,sc,rot,rgb,zb,fl,bk,gw,al,exp_,con,sat,tmp,tnt,fade,vig,grn,shp,tm,px,inv,mir,bwh,scn,lb,lk,gb;
 vec2 mp(vec2 q){if(mir>.5&&q.x>.5)q.x=1.-q.x;if(px>1.){vec2 b=px/os;q=(floor(q/b)+.5)*b;}vec2 p=(q-.5)*os;float c=cos(rot),s=sin(rot);p=mat2(c,-s,s,c)*(p-off*os)/sc;float k=max(os.x/vs.x,os.y/vs.y);return p/(vs*k)+.5;}
 vec3 sm(vec2 q){vec2 w=mp(q);if(w.x<0.||w.y<0.||w.x>1.||w.y>1.)return vec3(0);w.y=1.-w.y;
  if(rgb>0.){vec2 d=vec2(rgb,0);return vec3(texture2D(t,w+d).r,texture2D(t,w).g,texture2D(t,w-d).b);}return texture2D(t,w).rgb;}
@@ -241,7 +243,7 @@ float inside(vec2 q){vec2 w=mp(q);return step(crp.x,w.x)*step(w.x,1.-crp.y)*step
 vec3 hc(float x){return clamp(abs(mod(x*6.+vec3(0,4,2),6.)-3.)-1.,0.,1.);}
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233))+tm)*43758.5453);}
 void main(){vec3 c=vec3(0);
- if(zb>.001){for(int i=0;i<14;i++){float f=float(i)/13.;c+=sm(zc+(u-zc)*(1.-zb*f*.12));}c/=14.;}
+ if(zb>.001||dot(dbv,dbv)>1e-8){for(int i=0;i<14;i++){float f=float(i)/13.;c+=sm(zc+(u-zc)*(1.-zb*f*.12)-dbv*(f-.5));}c/=14.;}
  else if(gb>.001){for(int i=0;i<12;i++){float a=float(i)*.5236;c+=sm(u+vec2(cos(a),sin(a))*gb*.012)+sm(u+vec2(cos(a),sin(a))*gb*.006);}c/=24.;}
  else c=sm(u);
  if(shp>0.){vec2 q=1./os;vec3 b=(sm(u+vec2(q.x,0))+sm(u-vec2(q.x,0))+sm(u+vec2(0,q.y))+sm(u-vec2(0,q.y)))*.25;c+=(c-b)*shp*1.5;}
@@ -270,12 +272,19 @@ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,n
 const pa=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(pa);gl.vertexAttribPointer(pa,2,gl.FLOAT,false,0,0);
 const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);
 [[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]].forEach(([k,v])=>gl.texParameteri(gl.TEXTURE_2D,k,v));
-const U={};['vs','os','off','sc','rot','rgb','zb','fl','bk','gw','al','exp_','con','sat','tmp','tnt','fade','vig','grn','shp','tm','px','inv','mir','bwh','scn','lb','lk','gb','zc','hl','sd','wh','bl','gm','vb','hu','shh','sha','hih','hia','cl','mc','ms','crp','mk','mf','mi','mr','dh','hal','hu2','sep','bs','bls','bcn'].forEach(n=>U[n]=gl.getUniformLocation(pr,n));
+const U={};['vs','os','off','sc','rot','rgb','zb','fl','bk','gw','al','exp_','con','sat','tmp','tnt','fade','vig','grn','shp','tm','px','inv','mir','bwh','scn','lb','lk','gb','zc','hl','sd','wh','bl','gm','vb','hu','shh','sha','hih','hia','cl','mc','ms','crp','mk','mf','mi','mr','dh','hal','hu2','sep','bs','bls','bcn','dbv'].forEach(n=>U[n]=gl.getUniformLocation(pr,n));
 // ---------- easing / keyframes ----------
-const EZ={linear:p=>p,ease:p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2,in:p=>p*p*p,out:p=>1-Math.pow(1-p,3),back:p=>{const c=1.70158,c3=c+1;return 1+c3*Math.pow(p-1,3)+c*Math.pow(p-1,2)}};
+const EZ={linear:p=>p,ease:p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2,in:p=>p*p*p,out:p=>1-Math.pow(1-p,3),back:p=>{const c=1.70158,c3=c+1;return 1+c3*Math.pow(p-1,3)+c*Math.pow(p-1,2)},
+ strong:p=>p<.5?16*p**5:1-Math.pow(-2*p+2,5)/2,velo:p=>p<=0?0:p>=1?1:p<.5?Math.pow(2,20*p-10)/2:(2-Math.pow(2,-20*p+10))/2,snap:p=>p>=1?1:1-Math.pow(2,-10*p),hold:p=>p<1?0:1};
 const PROPS=[['sc','Scale',.2,4,.01,1],['x','Position X',-1,1,.005,0],['y','Position Y',-1,1,.005,0],['r','Rotation',-180,180,1,0],['op','Opacity',0,1,.01,1]];
+const EPROPS=[['blr','Blur',0,3,.05,0],['br','Brightness',-1,1,.01,0],['sat2','Saturation',-1,1,.01,0],['glw','Glow',0,1.5,.01,0],['rgbk','RGB split',0,1,.01,0],['shk','Shake',0,1,.01,0]];
+const CPROPS=[['cl','Crop left',0,.45,.01,0],['cr','Crop right',0,.45,.01,0],['ct','Crop top',0,.45,.01,0],['cb','Crop bottom',0,.45,.01,0]];
+const MPROPS=[['mx','Mask X',-.6,.6,.01,0],['my','Mask Y',-.6,.6,.01,0],['mw','Mask width',.05,2,.01,.6],['mh','Mask height',.05,2,.01,.6],['mr','Mask rotation',-180,180,1,0],['mf','Mask feather',0,.6,.01,.05]];
+const ALLP=[...PROPS,...EPROPS,...CPROPS,...MPROPS],PDEF=Object.fromEntries(ALLP.map(p=>[p[0],p[5]]));
+const LEG={mx:['mask','x'],my:['mask','y'],mw:['mask','w'],mh:['mask','h'],mr:['mask','r'],mf:['mask','f'],cl:['crop','l'],cr:['crop','r'],ct:['crop','t'],cb:['crop','b']};
+const baseOf=(c,p)=>c.base[p]??(LEG[p]&&c[LEG[p][0]]?.[LEG[p][1]])??PDEF[p];
 function kfVal(c,prop,u){const ks=(c.kf||[]).filter(k=>k[prop]!==undefined).sort((a,b)=>a.t-b.t);
-  if(!ks.length)return c.base[prop];if(u<=ks[0].t)return ks[0][prop];const L=ks[ks.length-1];if(u>=L.t)return L[prop];
+  if(!ks.length)return baseOf(c,prop);if(u<=ks[0].t)return ks[0][prop];const L=ks[ks.length-1];if(u>=L.t)return L[prop];
   for(let i=0;i<ks.length-1;i++){const a=ks[i],b=ks[i+1];if(u>=a.t&&u<=b.t){const p=(u-a.t)/Math.max(1e-6,b.t-a.t);return a[prop]+(b[prop]-a[prop])*(EZ[a.e||'ease'])(p)}}return L[prop]}
 // ---------- per-frame effect state ----------
 const eo=p=>1-Math.pow(1-p,3),eio=EZ.ease;
@@ -285,7 +294,7 @@ function aeZ(f,p){p=clamp(p,0,1);const I=f.i;switch(f.t){
   case'crash':return[1+.9*I*xo(Math.min(1,p/.3)),0];case'inout':return[1+.4*I*(p<.3?q5(p/.3):p<.7?1:1-q5((p-.7)/.3)),0];
   case'velo':return[1+.6*I*xio(p),0];case'twist':{const e=q5(p);return[1+.35*I*e,.3*I*e]}
   case'pulse':return[1+.15*I*(p<.2?EZ.out(p/.2):1-q5((p-.2)/.8)),0];case'push':return[1+.15*I*EZ.ease(p),0];case'shz':return[1+.3*I*q5(Math.min(1,p/.5)),0]}return[1,0]}
-function fxState(t){const s={sc:1,rot:0,ox:0,oy:0,rgb:0,zb:0,fl:0,bk:0,gw:0,px:0,inv:0,mir:0,bwh:0,scn:0,lb:0,lk:0,gb:0,ex:0,hu:0,sep:0,zc:[.5,.5]};let zbest=0;
+function fxState(t){const s={sc:1,rot:0,ox:0,oy:0,rgb:0,zb:0,fl:0,bk:0,gw:0,px:0,inv:0,mir:0,bwh:0,scn:0,lb:0,lk:0,gb:0,ex:0,hu:0,sep:0,sat:0,vig:0,zc:[.5,.5]};let zbest=0;
   const hsh=x=>{const v=Math.sin(x*127.1)*43758.5453;return v-Math.floor(v)};
   for(const f of S.fx){if(t<f.s||t>=f.s+f.d)continue;const p=(t-f.s)/f.d,I=f.i,bell=Math.sin(p*Math.PI);
     if(FX[f.t]&&FX[f.t][3]==='ae'){const [z,r]=aeZ(f,p),[z0]=aeZ(f,(t-1/60-f.s)/f.d),ax=f.ax||0,ay=f.ay||0;
@@ -306,6 +315,9 @@ function fxState(t){const s={sc:1,rot:0,ox:0,oy:0,rgb:0,zb:0,fl:0,bk:0,gw:0,px:0
       case'blur':s.zb+=I*1.2*bell;break;case'gblur':s.gb+=I*2.5*bell;break;case'bw':s.bwh+=Math.min(1,I*1.5)*(p<.8?1:(1-p)*5);break;case'mirror':s.mir=1;break;
       case'flicker':s.ex+=I*.5*(hsh(Math.floor(t*18))-.5);break;case'huecycle':s.hu+=I*((t-f.s)*1.3%2);break;case'chroma':{const a=I*(1-p);s.rgb+=a*.015;s.ox+=a*.03*Math.sin(t*83);s.oy+=a*.02*Math.cos(t*71);break}
       case'dream':s.gw+=I*.8*bell;s.gb+=I*1.2*bell;s.ex+=I*.2*bell;break;case'sepia':s.sep+=Math.min(1,I)*(p<.8?1:(1-p)*5);break;
+      case'fadein':s.bk+=I*(1-p);break;case'fadeout':s.bk+=I*p;break;case'blurin':s.gb+=I*3*(1-eo(p));break;case'blurout':s.gb+=I*3*eio(p);break;
+      case'satpop':s.sat+=I*.8*bell;s.ex+=I*.1*bell;break;case'vigpulse':s.vig+=I*.8*bell;break;case'quake':{const a=I*(1-p*.6);s.ox+=a*.05*Math.sin(t*9)+a*.02*Math.sin(t*31);s.oy+=a*.04*Math.cos(t*11);s.rot+=a*.03*Math.sin(t*7);s.sc*=1+a*.06;break}
+      case'ghost':s.rgb+=I*.01*bell;s.gw+=I*.6*bell;s.gb+=I*.6*bell;break;
       case'bars':s.lb=Math.max(s.lb,Math.min(1,I)*Math.min(1,p*6,(1-p)*6));break}}
   // transitions between clip i and i+1, centred on the cut
   S.clips.forEach((c,i)=>{if(!c.tr||c.tr==='none'||i===S.clips.length-1)return;const d=c.trd||.4,b=c._s+clipLen(c),a=b-d/2;if(t<a||t>=b+d/2)return;
@@ -521,14 +533,16 @@ const CC_KEYS=n=>[0,1,2,3,4,5,6].map(i=>n+i);
 const fcv=document.createElement('canvas'),fcx=fcv.getContext('2d');   // frames go through a 2D canvas: some GPUs (HEVC) give WebGL a black frame
 function drawClip(c,f,o,W,H,q){const m=M(c.m),el=m.el,ok=m.type==='image'?el.complete:el.readyState>=2;if(!ok)return;
   const u=clamp(T-c._s,0,clipLen(c)),cc=ccOff?CC0():Object.assign(CC0(),S.cc,c.cc||{}),sc=kfVal(c,'sc',u),x=kfVal(c,'x',u),y=kfVal(c,'y',u),r=kfVal(c,'r',u),op=kfVal(c,'op',u);
+  const V=p=>kfVal(c,p,u),u0=Math.max(0,u-1/60),mb=c.mb??1,sc0=kfVal(c,'sc',u0),zbK=Math.min(3,Math.abs(Math.log(sc/Math.max(1e-3,sc0)))*60*.2*mb),dbx=(x-kfVal(c,'x',u0))*mb*.8,dby=-(y-kfVal(c,'y',u0))*mb*.8;
+  const shk=V('shk'),sx=shk?shk*.03*Math.sin(T*61)+shk*.02*Math.sin(T*23):0,sy=shk?shk*.03*Math.cos(T*53):0;
   gl.viewport(0,0,W,H);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.bindTexture(gl.TEXTURE_2D,tex);
   let src=el;if(m.type==='video'){const k=Math.min(1,Math.max(W,H)/Math.max(m.w||1,m.h||1)),w=Math.max(2,Math.round((m.w||2)*k)),h=Math.max(2,Math.round((m.h||2)*k));if(fcv.width!==w||fcv.height!==h){fcv.width=w;fcv.height=h}fcx.drawImage(el,0,0,w,h);src=fcv}
   try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,src)}catch(e){}
-  const set={sc:sc*f.sc*(o.sc||1),rot:r*Math.PI/180+f.rot+(o.rot||0),rgb:f.rgb+cc.ca*.005,zb:f.zb+(o.zb||0),fl:f.fl+(o.fl||0),bk:f.bk,gw:f.gw+cc.blm*.7,px:f.px*q,inv:f.inv,mir:f.mir,bwh:f.bwh,scn:f.scn,lb:f.lb,lk:f.lk,gb:f.gb+(o.gb||0),al:1,exp_:cc.exp+f.ex,
-    hl:cc.hl,sd:cc.sd,wh:cc.wh,bl:cc.bl,gm:cc.gm,vb:cc.vb,hu:cc.hu,hu2:f.hu,sep:f.sep,shh:cc.shh,sha:cc.sha,hih:cc.hih,hia:cc.hia,cl:cc.cl,con:cc.con,sat:cc.sat,tmp:cc.tmp,tnt:cc.tnt,fade:cc.fade,vig:cc.vig,grn:cc.grn,shp:cc.shp,dh:cc.dh,hal:cc.hal,tm:T%10};
-  const mk=c.mask||{},cr=c.crop||{};set.mk=mk.t||0;set.mf=mk.f??.05;set.mi=mk.inv?1:0;set.mr=(mk.r||0)*Math.PI/180;
-  gl.uniform2f(U.vs,m.w||1,m.h||1);gl.uniform2f(U.os,W,H);gl.uniform2f(U.zc,f.zc[0],f.zc[1]);gl.uniform2f(U.off,x+f.ox+(o.ox||0),-(y)+f.oy+(o.oy||0));
-  gl.uniform2f(U.mc,.5+(mk.x||0),.5-(mk.y||0));gl.uniform2f(U.ms,mk.w??.6,mk.h??.6);gl.uniform4f(U.crp,cr.l||0,cr.r||0,cr.t||0,cr.b||0);
+  const set={sc:sc*f.sc*(o.sc||1),rot:r*Math.PI/180+f.rot+(o.rot||0),rgb:f.rgb+cc.ca*.005+V('rgbk')*.012,zb:f.zb+(o.zb||0)+zbK,fl:f.fl+(o.fl||0),bk:f.bk,gw:f.gw+cc.blm*.7+V('glw'),px:f.px*q,inv:f.inv,mir:f.mir,bwh:f.bwh,scn:f.scn,lb:f.lb,lk:f.lk,gb:f.gb+(o.gb||0)+V('blr'),al:1,exp_:cc.exp+f.ex+V('br'),
+    hl:cc.hl,sd:cc.sd,wh:cc.wh,bl:cc.bl,gm:cc.gm,vb:cc.vb,hu:cc.hu,hu2:f.hu,sep:f.sep,shh:cc.shh,sha:cc.sha,hih:cc.hih,hia:cc.hia,cl:cc.cl,con:cc.con,sat:cc.sat+V('sat2')+(f.sat||0),tmp:cc.tmp,tnt:cc.tnt,fade:cc.fade,vig:cc.vig+(f.vig||0),grn:cc.grn,shp:cc.shp,dh:cc.dh,hal:cc.hal,tm:T%10};
+  const mk=c.mask||{};set.mk=mk.t||0;set.mf=V('mf');set.mi=mk.inv?1:0;set.mr=V('mr')*Math.PI/180;
+  gl.uniform2f(U.vs,m.w||1,m.h||1);gl.uniform2f(U.os,W,H);const zp=c.zp;gl.uniform2f(U.zc,zbK>f.zb&&zp?.5+zp.x:f.zc[0],zbK>f.zb&&zp?.5-zp.y:f.zc[1]);gl.uniform2f(U.dbv,dbx,dby);gl.uniform2f(U.off,x+f.ox+(o.ox||0)+sx,-(y)+f.oy+(o.oy||0)+sy);
+  gl.uniform2f(U.mc,.5+V('mx'),.5-V('my'));gl.uniform2f(U.ms,V('mw'),V('mh'));gl.uniform4f(U.crp,V('cl'),V('cr'),V('ct'),V('cb'));
   gl.uniform1fv(U.bs,CC_KEYS('s').map(k=>cc[k]||0));gl.uniform1fv(U.bls,CC_KEYS('l').map(k=>cc[k]||0));gl.uniform1fv(U.bcn,[0,.08,.16,.33,.5,.62,.8]);
   for(const k in set)gl.uniform1f(U[k],set[k]);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
   ctx.save();if(o.clip){ctx.beginPath();o.clip(ctx,W,H);ctx.clip()}ctx.globalAlpha=clamp(op*(o.a??1),0,1);ctx.drawImage(glc,0,0);ctx.restore()}
@@ -573,14 +587,16 @@ $('lanes').addEventListener('pointerdown',e=>{const b=e.target.closest('.blk');
   const k=b.dataset.k,id=+b.dataset.id,edge=e.target.classList.contains('h')?(e.target.classList.contains('l')?'l':'r'):null;
   sel={k,id};snap();const o=k==='c'?S.clips.find(c=>c.id===id):k==='t'?S.texts.find(x=>x.id===id):k==='f'?S.fx.find(f=>f.id===id):k==='m'?segs().find(g=>g.id===id):null;
   drag={k,id,edge,x0:e.clientX,o:o?JSON.parse(JSON.stringify(o)):null,mo:S.mus.off,moved:false};$('lanes').setPointerCapture(e.pointerId);renderTL()});
+function snapT(t,ign){const th=12/pps;let best=t,bd=th;const pts=[0,T,...S.beats];for(const c of S.clips){if(c.id===ign)continue;pts.push(c._s,c._s+clipLen(c))}
+  for(const p of pts){const d=Math.abs(p-t);if(d<bd){bd=d;best=p}}return best}
 $('lanes').addEventListener('pointermove',e=>{if(!drag)return;if(drag.seek){seekFromX(e.clientX);return}
   const dt=(e.clientX-drag.x0)/pps;if(Math.abs(e.clientX-drag.x0)>3)drag.moved=true;if(!drag.moved)return;
   if(drag.k==='c'){const c=S.clips.find(c=>c.id===drag.id),m=M(c.m),mx=m.type==='image'?600:m.dur;
     if(drag.edge==='l')c.in=clamp(drag.o.in+dt*c.speed,0,c.out-.1);else if(drag.edge==='r')c.out=clamp(drag.o.out+dt*c.speed,c.in+.1,mx);
     else{layout();const px=(e.clientX-$('lanes').getBoundingClientRect().left)/pps,cur=S.clips.indexOf(c),hit=S.clips.findIndex(o=>o!==c&&px>=o._s+clipLen(o)*.25&&px<=o._s+clipLen(o)*.75);
-      if(hit>=0){S.clips.splice(cur,1);S.clips.splice(hit,0,c);c.gap=0;drag.o.gap=0;drag.x0=e.clientX}else c.gap=Math.max(0,+((drag.o.gap||0)+dt).toFixed(3))}}
-  else if(drag.k==='t'){const x=S.texts.find(x=>x.id===drag.id);if(drag.edge==='l'){const ns=clamp(drag.o.s+dt,0,drag.o.s+drag.o.d-.1);x.d=drag.o.d+(drag.o.s-ns);x.s=ns}else if(drag.edge==='r')x.d=Math.max(.1,drag.o.d+dt);else x.s=Math.max(0,drag.o.s+dt)}
-  else if(drag.k==='f'){const f=S.fx.find(f=>f.id===drag.id);if(drag.edge==='r')f.d=Math.max(.05,drag.o.d+dt);else f.s=Math.max(0,drag.o.s+dt)}
+      if(hit>=0){S.clips.splice(cur,1);S.clips.splice(hit,0,c);c.gap=0;drag.o.gap=0;drag.x0=e.clientX}else{const prevEnd=c._s-(c.gap||0),want=prevEnd+Math.max(0,(drag.o.gap||0)+dt),sn=snapT(want,c.id);c.gap=Math.max(0,+(sn-prevEnd).toFixed(3));if(c.gap*pps<12)c.gap=0}}}
+  else if(drag.k==='t'){const x=S.texts.find(x=>x.id===drag.id);if(drag.edge==='l'){const ns=clamp(drag.o.s+dt,0,drag.o.s+drag.o.d-.1);x.d=drag.o.d+(drag.o.s-ns);x.s=ns}else if(drag.edge==='r')x.d=Math.max(.1,drag.o.d+dt);else{let ns=Math.max(0,drag.o.s+dt);const a=snapT(ns);if(a!==ns)ns=a;else{const b=snapT(ns+x.d);ns=Math.max(0,b-x.d)}x.s=+ns.toFixed(3)}if(drag.edge==='r')x.d=Math.max(.1,snapT(x.s+x.d)-x.s)}
+  else if(drag.k==='f'){const f=S.fx.find(f=>f.id===drag.id);if(drag.edge==='r')f.d=Math.max(.05,snapT(f.s+drag.o.d+dt)-f.s);else{let ns=Math.max(0,drag.o.s+dt);const a=snapT(ns);if(a!==ns)ns=a;else{const b=snapT(ns+f.d);ns=Math.max(0,b-f.d)}f.s=+ns.toFixed(3)}}
   else if(drag.k==='m'){const g=segs().find(g=>g.id===drag.id);if(g){const o=drag.o;if(drag.edge==='l'){g.in=clamp(o.in+dt,0,g.out-.1);g.s=o.s+(g.in-o.in)}else if(drag.edge==='r')g.out=clamp(o.out+dt,g.in+.1,music.dur);
     else{const ns=Math.max(-(segLen(g))+.3,o.s+dt),d=ns-g.s;g.s=ns;if(segs().length===1){S.beats=S.beats.map(b=>+(b+d).toFixed(3));(S.mus.vk||[]).forEach(k=>k.t+=d)}}}}
   renderTL()});
@@ -594,22 +610,27 @@ function renderInsp(){try{if(ccG==='clip')syncCC()}catch(e){}const box=$('p-insp
     box.innerHTML=`<h4>Clip · ${esc(m.name)}</h4><p class="note">${fmt(c.in)} → ${fmt(c.out)} of source · ${fmt(clipLen(c))} on timeline</p>
     ${rowR('c-speed','Speed',.25,4,.05,c.speed,'×')}${m.type==='video'?rowR('c-vol','Volume',0,1.5,.01,c.vol):''}
     <h4>Transform ${kAt?'· <span style="color:#ffcf3d">◆ keyframe here</span>':''}</h4>
-    ${PROPS.map(([p,l,a,b,s])=>`<div class="row kf"><label for="c-${p}">${l}</label><input type="range" id="c-${p}" min="${a}" max="${b}" step="${s}" value="${kfVal(c,p,u)}"><output>${(+kfVal(c,p,u)).toFixed(s<1?2:0)}</output><button class="kfb${kAt&&kAt[p]!==undefined?' on':''}" data-kp="${p}" title="Keyframe ${l}">◆</button></div>`).join('')}
+    ${kRows(PROPS)}${rowR('c-mb','Motion blur',0,3,.05,c.mb??1)}
     ${kAt?`<div class="row" style="grid-template-columns:78px 1fr"><label>Easing out</label><select id="c-ease">${Object.entries(EASES).map(([k,v])=>`<option value="${k}"${(kAt.e||'ease')===k?' selected':''}>${v}</option>`).join('')}</select></div>`:''}
     <div class="kfl">${(c.kf||[]).sort((a,b)=>a.t-b.t).map((k,i)=>`<button class="btn sm" data-kgo="${k.t}">◆ ${k.t.toFixed(2)}s</button>`).join('')}${c.kf&&c.kf.length?'<button class="btn sm" id="c-kclr">Clear keyframes</button>':''}</div>
     <p class="note">Move the playhead, press ◆ (or K), change a value. Each ◆ remembers the look at that moment, like After Effects.</p>
-    <h4>Crop</h4>${rowR('cr-l','Left',0,.45,.01,c.crop?.l||0)}${rowR('cr-r','Right',0,.45,.01,c.crop?.r||0)}${rowR('cr-t','Top',0,.45,.01,c.crop?.t||0)}${rowR('cr-b','Bottom',0,.45,.01,c.crop?.b||0)}
+    <h4>AE zoom on this clip</h4><div class="row" style="grid-template-columns:78px 1fr"><label>Type</label><select id="z-t">${Object.entries(ZP).map(([k,v])=>`<option value="${k}"${(c.zt||'zin')===k?' selected':''}>${v[0]}</option>`).join('')}</select></div>
+    ${rowR('z-a','Amount',.1,3,.05,c.za??1)}${rowR('z-d','Length',.1,3,.05,c.zd??.6,'s')}${rowR('z-x','Zoom point X',-.5,.5,.01,c.zp?.x||0)}${rowR('z-y','Zoom point Y',-.5,.5,.01,c.zp?.y||0)}
+    <button class="btn" id="z-add" style="width:100%">◆ Add zoom at playhead</button><p class="note">Makes real keyframes (scale + position) with AE easing and motion blur. Click the preview to pick the zoom point. Edit them after like any keyframe.</p>
+    <h4>Effects (keyframable)</h4>${kRows(EPROPS)}
+    <h4>Crop</h4>${kRows(CPROPS)}
     <h4>Mask</h4><div class="row" style="grid-template-columns:78px 1fr"><label>Shape</label><select id="mk-t"><option value="0">None</option><option value="1"${c.mask?.t==1?' selected':''}>Rectangle</option><option value="2"${c.mask?.t==2?' selected':''}>Ellipse / circle</option></select></div>
-    ${c.mask?.t?rowR('mk-w','Width',.05,2,.01,c.mask.w??.6)+rowR('mk-h','Height',.05,2,.01,c.mask.h??.6)+rowR('mk-x','Position X',-.6,.6,.01,c.mask.x||0)+rowR('mk-y','Position Y',-.6,.6,.01,c.mask.y||0)+rowR('mk-r','Rotation',-180,180,1,c.mask.r||0)+rowR('mk-f','Feather',0,.6,.01,c.mask.f??.05)
+    ${c.mask?.t?kRows(MPROPS)
       +`<label class="note" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="mk-i"${c.mask.inv?' checked':''}> Invert (cut the shape out)</label><p class="note">Tip: click on the preview to move the mask.</p>`:''}
     <h4>Transition to next clip</h4><div class="row" style="grid-template-columns:78px 1fr"><label>Type</label><select id="c-tr">${Object.entries(TR).map(([k,v])=>`<option value="${k}"${c.tr===k?' selected':''}>${v[0]}</option>`).join('')}</select></div>
     ${rowR('c-trd','Length',.1,1.5,.05,c.trd||.4,'s')}
     <div class="grid2" style="margin-top:8px"><button class="btn" id="c-dup">Duplicate</button><button class="btn" id="c-del">Delete</button></div>`;
     bindR('c-speed',v=>{const len=clipLen(c);c.speed=v;const m2=M(c.m),mx=m2.type==='image'?600:m2.dur;c.out=Math.min(mx,c.in+len*v)});bindR('c-vol',v=>c.vol=v);bindR('c-trd',v=>c.trd=v);
-    ['l','r','t','b'].forEach(k=>bindR('cr-'+k,v=>{c.crop=c.crop||{};c.crop[k]=v}));
+    bindR('c-mb',v=>c.mb=v);
+    bindR('z-a',v=>c.za=v);bindR('z-d',v=>c.zd=v);bindR('z-x',v=>{c.zp=c.zp||{x:0,y:0};c.zp.x=v});bindR('z-y',v=>{c.zp=c.zp||{x:0,y:0};c.zp.y=v});$('z-t').onchange=e=>{c.zt=e.target.value};$('z-add').onclick=()=>addZoom(c);
     $('mk-t').onchange=e=>{snap();c.mask=Object.assign({w:.6,h:.6,x:0,y:0,r:0,f:.05,inv:0},c.mask||{},{t:+e.target.value});renderInsp()};
-    if(c.mask?.t){['w','h','x','y','r','f'].forEach(k=>bindR('mk-'+k,v=>c.mask[k]=v));$('mk-i').onchange=e=>{snap();c.mask.inv=e.target.checked?1:0}}
-    PROPS.forEach(([p])=>{const i=$('c-'+p);i.onpointerdown=snap;i.oninput=()=>{const v=+i.value;i.nextElementSibling.textContent=v.toFixed(+i.step<1?2:0);setProp(c,p,v)}});
+    if(c.mask?.t){$('mk-i').onchange=e=>{snap();c.mask.inv=e.target.checked?1:0}}
+    ALLP.forEach(([p])=>{const i=$('c-'+p);if(!i)return;i.onpointerdown=snap;i.oninput=()=>{const v=+i.value;i.nextElementSibling.textContent=v.toFixed(+i.step<1?2:0);setProp(c,p,v)}});
     box.querySelectorAll('[data-kp]').forEach(b=>b.onclick=()=>{snap();toggleKf(c,b.dataset.kp);renderTL()});
     if($('c-ease'))$('c-ease').onchange=e=>{snap();kAt.e=e.target.value};
     box.querySelectorAll('[data-kgo]').forEach(b=>b.onclick=()=>{T=c._s+ +b.dataset.kgo;renderInsp()});
@@ -640,6 +661,18 @@ function renderInsp(){try{if(ccG==='clip')syncCC()}catch(e){}const box=$('p-insp
     bindR('mu-v',v=>{S.mus.vol=v});$('mu-kb').onclick=()=>{musKey()};
     const ki=$('mu-k');ki.onpointerdown=snap;ki.oninput=()=>{S.mus.vk=S.mus.vk||[];let k=S.mus.vk.find(k=>Math.abs(k.t-T)<.03);if(!k){k={t:+T.toFixed(3),v:0};S.mus.vk.push(k)}k.v=+ki.value;ki.nextElementSibling.textContent=(+ki.value).toFixed(2);renderTLsoft()};
     $('mu-fi').onclick=()=>musFade('in');$('mu-fo').onclick=()=>musFade('out');$('mu-kc').onclick=()=>{snap();S.mus.vk=[];renderTL()};$('mu-del').onclick=delSel}}
+function kRows(L){const c=S.clips.find(c=>c.id===sel.id),u=clamp(T-c._s,0,clipLen(c)),kAt=(c.kf||[]).find(k=>Math.abs(k.t-u)<.03);
+  return L.map(([p,l,a,b,s])=>`<div class="row kf"><label for="c-${p}">${l}</label><input type="range" id="c-${p}" min="${a}" max="${b}" step="${s}" value="${kfVal(c,p,u)}"><output>${(+kfVal(c,p,u)).toFixed(s<1?2:0)}</output><button class="kfb${kAt&&kAt[p]!==undefined?' on':''}" data-kp="${p}" title="Keyframe ${l}">◆</button></div>`).join('')}
+const ZP={zin:['Smooth zoom in'],zout:['Smooth zoom out'],snap:['Snap zoom'],crash:['Crash zoom'],inout:['Zoom in → out'],velo:['Velocity zoom'],twist:['Twist zoom'],pulse:['Beat pulse'],push:['Slow push'],punch:['Punch in (stays)']};
+function addZoom(c){layout();const u0=+clamp(T-c._s,0,clipLen(c)).toFixed(3),d=c.zd??.6,a=c.za??1,s0=kfVal(c,'sc',u0),zp=c.zp||{x:0,y:0},L=clipLen(c);snap();c.kf=c.kf||[];
+  const put=(t,sc,e,extra={})=>{t=+clamp(t,0,L).toFixed(3);c.kf=c.kf.filter(k=>Math.abs(k.t-t)>.02);const s=sc*1;c.kf.push({t,e,sc:s,x:+(zp.x*(1-s/Math.max(.01,s0))*s0/ (s0||1)).toFixed(4),y:+(zp.y*(1-s/Math.max(.01,s0))).toFixed(4),...extra})};
+  const k=(m)=>s0*(1+m*a);
+  switch(c.zt||'zin'){case'zin':put(u0,s0,'strong');put(u0+d,k(.45),'strong');break;case'zout':put(u0,k(.45),'strong');put(u0+d,s0,'strong');break;
+    case'snap':put(u0,s0,'back');put(u0+d,k(.35),'strong');break;case'crash':put(u0,s0,'snap');put(u0+d*.35,k(.9),'strong');put(u0+d,k(.8),'ease');break;
+    case'inout':put(u0,s0,'strong');put(u0+d*.3,k(.4),'linear');put(u0+d*.7,k(.4),'strong');put(u0+d,s0,'strong');break;case'velo':put(u0,s0,'velo');put(u0+d,k(.6),'strong');break;
+    case'twist':put(u0,s0,'strong',{r:kfVal(c,'r',u0)});put(u0+d,k(.35),'strong',{r:kfVal(c,'r',u0)+15*a});break;case'pulse':put(u0,s0,'snap');put(u0+.08,k(.15),'strong');put(u0+Math.max(.2,d),s0,'strong');break;
+    case'push':put(u0,s0,'ease');put(u0+Math.max(d,1.5),k(.15),'ease');break;case'punch':put(u0,s0,'snap');put(u0+Math.min(d,.25),k(.3),'hold');break}
+  c.kf.sort((a,b)=>a.t-b.t);renderTL()}
 function setProp(c,p,v){const u=clamp(T-c._s,0,clipLen(c));c.kf=c.kf||[];const has=c.kf.some(k=>k[p]!==undefined);
   if(!has){c.base[p]=v;return}let k=c.kf.find(k=>Math.abs(k.t-u)<.03);if(!k){k={t:+u.toFixed(3),e:'ease'};c.kf.push(k)}k[p]=v;renderTLsoft()}
 function toggleKf(c,p){const u=clamp(T-c._s,0,clipLen(c));c.kf=c.kf||[];let k=c.kf.find(k=>Math.abs(k.t-u)<.03);
@@ -681,7 +714,8 @@ CC.forEach(([k])=>{const i=$('cc-'+k);i.onpointerdown=snap;i.oninput=()=>{const 
 $('cctgt').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;ccG=b.dataset.g;[...$('cctgt').children].forEach(x=>x.classList.toggle('on',x===b));syncCC()};
 $('ccreset').onclick=()=>{snap();if(ccG==='all')S.cc=CC0();else{const c=ccClip();if(c)delete c.cc}syncCC()};
 const bf=$('ccbefore');bf.onpointerdown=()=>{ccOff=true};bf.onpointerup=bf.onpointerleave=()=>{ccOff=false};
-out.addEventListener('pointerdown',e=>{if(sel&&sel.k==='c'){const c=S.clips.find(c=>c.id===sel.id);if(c&&c.mask?.t){const r=out.getBoundingClientRect();snap();c.mask.x=+clamp((e.clientX-r.left)/r.width-.5,-.6,.6).toFixed(2);c.mask.y=+clamp((e.clientY-r.top)/r.height-.5,-.6,.6).toFixed(2);renderInsp()}return}if(!sel||sel.k!=='f')return;const f=S.fx.find(f=>f.id===sel.id);if(!f||FX[f.t][3]!=='ae')return;const r=out.getBoundingClientRect();snap();f.ax=+clamp((e.clientX-r.left)/r.width-.5,-.5,.5).toFixed(2);f.ay=+clamp((e.clientY-r.top)/r.height-.5,-.5,.5).toFixed(2);renderInsp()});
+out.addEventListener('pointerdown',e=>{if(sel&&sel.k==='c'){const c=S.clips.find(c=>c.id===sel.id);if(!c)return;const r=out.getBoundingClientRect(),px=(e.clientX-r.left)/r.width-.5,py=(e.clientY-r.top)/r.height-.5;snap();
+    if(c.mask?.t){setProp(c,'mx',+clamp(px,-.6,.6).toFixed(2));setProp(c,'my',+clamp(py,-.6,.6).toFixed(2))}else c.zp={x:+clamp(px,-.5,.5).toFixed(2),y:+clamp(py,-.5,.5).toFixed(2)};renderInsp();return}if(!sel||sel.k!=='f')return;const f=S.fx.find(f=>f.id===sel.id);if(!f||FX[f.t][3]!=='ae')return;const r=out.getBoundingClientRect();snap();f.ax=+clamp((e.clientX-r.left)/r.width-.5,-.5,.5).toFixed(2);f.ay=+clamp((e.clientY-r.top)/r.height-.5,-.5,.5).toFixed(2);renderInsp()});
 $('presets').innerHTML=Object.keys(PRE).map(p=>`<button class="btn" data-p="${p}">${p}</button>`).join('');
 $('presets').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;snap();const v=Object.assign(CC0(),PRE[b.dataset.p]);if(ccG==='all')S.cc=v;else{const c=ccClip();if(!c)return syncCC();c.cc=v}syncCC()};syncCC();
 $('undo').onclick=()=>{const s=undoS.pop();if(!s)return;redoS.push(JSON.stringify(S));S=JSON.parse(s);syncCC();renderTL()};
