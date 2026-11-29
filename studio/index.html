@@ -86,6 +86,7 @@ input.hue{background:linear-gradient(90deg,red,#ff0,lime,cyan,blue,#f0f,red)!imp
 .blk.sel{outline:2px solid #fff;z-index:2}
 .scroller.dropon{outline:2px dashed #ff7a2c;outline-offset:-2px;background:rgba(255,122,44,.06)}
 .blk.adj{background:linear-gradient(135deg,#7b4dff,#a970ff)!important}
+details.more{margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:6px 8px}details.more summary{cursor:pointer;font-weight:600;font-size:12px;color:var(--dim)}
 .blk .h{position:absolute;top:0;bottom:0;width:10px;cursor:ew-resize;background:rgba(255,255,255,.35);z-index:2}.blk .h:hover{background:rgba(255,255,255,.7)}.blk .h.l{left:0}.blk .h.r{right:0}
 .blk.v{background-color:var(--v)}.blk.t{background-color:var(--t)}.blk.f{background-color:var(--f)}.blk.a{background-color:var(--a)}
 .blk .lbl{position:relative;text-shadow:0 1px 2px #000;pointer-events:none}
@@ -107,7 +108,7 @@ a.dl{display:block;text-align:center;text-decoration:none;margin-top:8px}
 </head>
 <body>
 <header>
-  <div class="logo">F</div><h1>Frame<b>Up</b> Studio <small>3.3</small></h1>
+  <div class="logo">F</div><h1>Frame<b>Up</b> Studio <small>3.4</small></h1>
   <span class="sp"></span>
   <select id="aspect" style="width:auto"><option value="1080x1080">1:1 · 1080×1080</option><option value="1080x1920">9:16 · 1080×1920</option><option value="1080x1350">4:5 · 1080×1350</option><option value="1920x1080">16:9 · 1920×1080</option></select>
   <button class="btn ic" id="undo" title="Undo (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button class="btn ic" id="redo" title="Redo (Ctrl+Y)"><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
@@ -135,7 +136,7 @@ a.dl{display:block;text-align:center;text-decoration:none;margin-top:8px}
   <div class="view">
     <div class="stage" id="stage"><canvas id="out" width="1080" height="1080"></canvas><div class="empty" id="empty"><strong>Import your clips</strong>Drop videos, photos and a song anywhere</div></div>
     <div class="vbar"><button class="btn ic" id="tostart" title="Go to start (Home)"><svg viewBox="0 0 24 24"><path d="M6 5v14M19 5 9 12l10 7z"/></svg></button><button class="playb" id="play" title="Play (Space)">▶</button>
-<button class="btn" id="split" title="Split clip at playhead (S)"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg>Split</button><button class="btn" id="trl" title="Cut away everything before the playhead (Q)">⟦ Trim</button><button class="btn" id="trr" title="Cut away everything after the playhead (W)">Trim ⟧</button><button class="btn" id="kfbtn" title="Keyframe the selected clip (K)"><svg viewBox="0 0 24 24"><path d="m12 3 9 9-9 9-9-9z"/></svg>Keyframe</button>
+<button class="btn" id="split" title="Split clip at playhead (S)"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg>Split</button><button class="btn" id="trl" title="Cut away everything before the playhead (Q)">⟦ Trim</button><button class="btn" id="trr" title="Cut away everything after the playhead (W)">Trim ⟧</button><button class="btn" id="kfbtn" title="Keyframe the selected clip (K)"><svg viewBox="0 0 24 24"><path d="m12 3 9 9-9 9-9-9z"/></svg>Keyframe</button><button class="btn" id="delbtn" title="Delete the selected clip / effect / text (Delete)"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Delete</button>
 <select id="pq" title="Preview quality (export is always full quality)" style="width:auto"><option value="1">Full preview</option><option value="0.5">Fast preview</option></select><span class="time" id="time">0:00.00 / 0:00.00</span></div>
   </div>
   <div class="panel">
@@ -185,7 +186,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const fmt=x=>{x=Math.max(0,x||0);const m=Math.floor(x/60),s=x-m*60;return m+':'+s.toFixed(2).padStart(5,'0')};
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 // ---------- definitions ----------
-const FX={adjust:['Adjustment layer','CC + effects for all clips under it',3,'layer'],aein:['Smooth zoom in','AE ease + motion blur',.6,'ae'],aeout:['Smooth zoom out','AE ease + motion blur',.6,'ae'],snap:['Snap zoom','fast in, tiny overshoot',.35,'ae'],crash:['Crash zoom','hard hit + shake',.45,'ae'],inout:['Zoom in-out','in, hold, back out',1,'ae'],velo:['Velocity zoom','slow-fast-slow ramp',.8,'ae'],twist:['Twist zoom','zoom + rotation',.55,'ae'],pulse:['Beat pulse','quick pump',.25,'ae'],push:['Slow push','gentle cinematic push',2,'ae'],shz:['Zoom + shake','push with impact',.5,'ae'],
+const FX={adjust:['Adjustment layer','CC + effects for all clips under it',3,'layer'],aein:['Smooth zoom in','AE ease + motion blur',.6,'ae'],aeout:['Smooth zoom out','AE ease + motion blur',.6,'ae'],snap:['Snap zoom','fast in, tiny overshoot',.35,'ae'],crash:['Crash zoom','hard hit + shake',.45,'ae'],inout:['Zoom in-out','in, hold, back out',1,'ae'],velo:['Velocity zoom','slow-fast-slow ramp',.8,'ae'],twist:['Twist zoom','zoom + rotation',.55,'ae'],pulse:['Beat pulse','quick pump',.25,'ae'],push:['Slow push','gentle cinematic push',2,'ae'],shz:['Zoom + shake','push with impact',.5,'ae'],elas:['Elastic zoom','bouncy jelly zoom',.7,'ae'],dbl:['Double punch','two hits',.5,'ae'],spin:['Spin zoom 360','full turn + zoom',.7,'ae'],stairs:['Stair zoom','3 steps in',1.2,'ae'],whipz:['Whip zoom','super fast in + blur',.25,'ae'],outin:['Zoom out → in','pull back, slam in',.8,'ae'],
  punch:['Punch zoom','zoom in, settles',.35,'zoom'],zoomin:['Zoom in','smooth push',.8,'zoom'],zoomout:['Zoom out','close, pulls back',.6,'zoom'],bounce:['Bounce','zoom pump',.5,'zoom'],
  shake:['Shake','camera shake',.4,'motion'],hardshake:['Hard shake','heavy impact',.35,'motion'],wiggle:['Wiggle','slow handheld drift',1.5,'motion'],spin:['Spin','rotate + blur',.4,'motion'],
  flash:['White flash','hit on the beat',.2,'light'],black:['Black flash','dip to black',.25,'light'],strobe:['Strobe','fast flicker',.5,'light'],glow:['Glow','bright bloom',.4,'light'],leak:['Light leak','warm film burn',.8,'light'],expo:['Exposure hit','overexposed pulse',.3,'light'],
@@ -201,7 +202,7 @@ const TR={none:['None',''],flash:['Flash','white hit'],black:['Dip black','fade 
 const BLEND=new Set(['dissolve','blurx','zoomx','flashx','slidel','slider','slideu','slided','wipel','circle','diag','spinx']);
 const TXT={title:['Title','big bold',{text:'YOUR TEXT',size:120,font:'Anton',color:'#ffffff',stroke:8,anim:'pop'}],sub:['Subtitle','clean caption',{text:'Your caption here',size:56,font:'Poppins',color:'#ffffff',stroke:0,anim:'fade',bg:1}],name:['Name tag','edit credit',{text:'@frameupmethod',size:48,font:'Poppins',color:'#ff7a2c',stroke:0,anim:'slide'}],type:['Typewriter','letters appear',{text:'he knew…',size:72,font:'Bebas Neue',color:'#ffffff',stroke:0,anim:'type'}]};
 const ANIMS={none:'None',pop:'Pop',fade:'Fade',slide:'Slide up',type:'Typewriter',shake:'Shake in',zoom:'Zoom out'};
-const EASES={linear:'Linear',ease:'Easy ease',strong:'Strong ease (AE 90%)',velo:'Velocity (slow-fast-slow)',in:'Ease in',out:'Ease out',snap:'Snap (fast out)',back:'Overshoot',hold:'Hold (jump)'};
+const EASES={linear:'Linear',ease:'Easy ease',strong:'Strong ease (AE 90%)',velo:'Velocity (slow-fast-slow)',in:'Ease in',out:'Ease out',snap:'Snap (fast out)',back:'Overshoot',elastic:'Elastic (bouncy)',hold:'Hold (jump)'};
 const CC=[['exp','Exposure',-1,1,'Light'],['con','Contrast',-1,1,'Light'],['hl','Highlights',-1,1,'Light'],['sd','Shadows',-1,1,'Light'],['wh','Whites',-1,1,'Light'],['bl','Blacks',-1,1,'Light'],['gm','Midtones',-1,1,'Light'],
  ['tmp','Temperature',-1,1,'Color'],['tnt','Tint',-1,1,'Color'],['sat','Saturation',-1,1,'Color'],['vb','Vibrance',-1,1,'Color'],['hu','Hue shift',-1,1,'Color'],
  ['shh','Shadow color',0,1,'Split toning'],['sha','Shadow amount',0,1,'Split toning'],['hih','Highlight color',0,1,'Split toning'],['hia','Highlight amount',0,1,'Split toning'],
@@ -216,6 +217,10 @@ const PRE={None:{},'Velocity edit':{con:.35,sat:.2,cl:.4,shp:.5,vig:.35,bl:.3,hl
  'Neon night':{sat:.4,vb:.4,shh:.72,sha:.5,hih:.9,hia:.35,blm:.5,con:.2},Cyberpunk:{tmp:-.2,tnt:-.3,shh:.65,sha:.5,hih:.85,hia:.4,sat:.35,blm:.4,ca:.3},'Film 35mm':{con:.15,fade:.25,grn:.35,hih:.1,hia:.25,shh:.55,sha:.25,vig:.3,ca:.15},
  'Golden hour':{tmp:.4,exp:.05,hih:.1,hia:.4,blm:.25,vb:.3},Ice:{tmp:-.6,sat:-.3,exp:.1,hl:.2,shh:.55,sha:.3},'Crushed blacks':{bl:.6,con:.25,sd:-.3,vig:.3},'Soft glow':{blm:.6,fade:.2,hl:-.2,sat:.1},
  Faded:{fade:.7,con:-.15,sat:-.2,bl:-.4},'Red mood':{shh:0,sha:.55,hih:.03,hia:.3,con:.35,sat:-.1,vig:.5},'Red pop':{s1:-1,s2:-1,s3:-1,s4:-1,s5:-1,s6:-1,s0:.5,con:.25,vig:.3},Autumn:{s3:-.6,s1:.3,s2:.25,tmp:.2,hih:.08,hia:.25},'Blue hour':{s5:.45,l5:-.2,tmp:-.3,s1:-.15,shh:.6,sha:.3},'Clean skin':{s1:.1,l1:.15,s3:-.3,vb:.2,hl:-.15},'Film halation':{hal:.6,grn:.3,fade:.2,con:.1,hih:.08,hia:.2},'Dehaze pop':{dh:.5,vb:.3,cl:.3,shp:.3},
+ 'Phonk dark':{exp:-.2,con:.45,sat:-.35,bl:.35,vig:.6,grn:.25,shp:.4,glo:.2},'Anime vivid':{sat:.35,vb:.4,con:.15,hl:-.2,glo:.3,shp:.3,tmp:.05},'Gotham night':{exp:-.25,con:.4,tmp:-.35,sat:-.4,shh:.55,sha:.4,vig:.55},
+ 'Yellow heat':{tmp:.6,tnt:.1,sat:.15,con:.2,hih:.12,hia:.5,fade:.1},'Neon purple':{shh:.75,sha:.55,hih:.85,hia:.4,sat:.3,glo:.5,con:.25,vig:.3},'Pastel dream':{fade:.45,con:-.25,sat:-.1,exp:.1,glo:.35,tmp:.05},
+ 'Summer':{tmp:.3,sat:.25,vb:.35,exp:.08,hl:-.15,s3:.2},'Cold blue':{tmp:-.55,sat:-.15,con:.2,shh:.6,sha:.35,vig:.3},'High contrast B&W':{sat:-1,con:.65,bl:.3,shp:.4,vig:.35},
+ 'Vintage 90s':{fade:.35,grn:.4,tmp:.25,sat:-.15,ca:.25,vig:.35,con:.1},'Edit glow':{glo:.6,blm:.4,con:.25,sat:.15,shp:.3},'Moody red':{s0:.4,s1:-.3,s3:-.7,s5:-.4,con:.3,exp:-.1,vig:.5},
  'Mono film':{sat:-1,con:.45,grn:.45,fade:.15,vig:.5},Cold:{con:.15,sat:-.15,tmp:-.5,vig:.35},Warm:{exp:.05,con:.1,sat:.1,tmp:.45,vig:.25},'B&W':{con:.35,sat:-1,vig:.45,grn:.25},Vintage:{con:-.1,sat:-.2,tmp:.3,fade:.6,vig:.4,grn:.4},Vivid:{con:.25,sat:.45,shp:.5}};
 // ---------- state ----------
 const media=[];let music=null;            // media files are not part of undo
@@ -276,28 +281,30 @@ const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);
 const U={};['vs','os','off','sc','rot','rgb','zb','fl','bk','gw','al','exp_','con','sat','tmp','tnt','fade','vig','grn','shp','tm','px','inv','mir','bwh','scn','lb','lk','gb','zc','hl','sd','wh','bl','gm','vb','hu','shh','sha','hih','hia','cl','mc','ms','crp','mk','mf','mi','mr','dh','hal','hu2','sep','bs','bls','bcn','dbv'].forEach(n=>U[n]=gl.getUniformLocation(pr,n));
 // ---------- easing / keyframes ----------
 const EZ={linear:p=>p,ease:p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2,in:p=>p*p*p,out:p=>1-Math.pow(1-p,3),back:p=>{const c=1.70158,c3=c+1;return 1+c3*Math.pow(p-1,3)+c*Math.pow(p-1,2)},
- strong:p=>p<.5?16*p**5:1-Math.pow(-2*p+2,5)/2,velo:p=>p<=0?0:p>=1?1:p<.5?Math.pow(2,20*p-10)/2:(2-Math.pow(2,-20*p+10))/2,snap:p=>p>=1?1:1-Math.pow(2,-10*p),hold:p=>p<1?0:1};
+ strong:p=>p<.5?16*p**5:1-Math.pow(-2*p+2,5)/2,velo:p=>p<=0?0:p>=1?1:p<.5?Math.pow(2,20*p-10)/2:(2-Math.pow(2,-20*p+10))/2,snap:p=>p>=1?1:1-Math.pow(2,-10*p),hold:p=>p<1?0:1,elastic:p=>p<=0?0:p>=1?1:Math.pow(2,-10*p)*Math.sin((p*10-.75)*2*Math.PI/3)+1};
 const PROPS=[['sc','Scale',.2,4,.01,1],['x','Position X',-1,1,.005,0],['y','Position Y',-1,1,.005,0],['r','Rotation',-180,180,1,0],['op','Opacity',0,1,.01,1]];
 const EPROPS=[['blr','Blur',0,3,.05,0],['br','Brightness',-1,1,.01,0],['sat2','Saturation',-1,1,.01,0],['glw','Glow',0,1.5,.01,0],['rgbk','RGB split',0,1,.01,0],['shk','Shake',0,1,.01,0]];
 const CPROPS=[['cl','Crop left',0,.45,.01,0],['cr','Crop right',0,.45,.01,0],['ct','Crop top',0,.45,.01,0],['cb','Crop bottom',0,.45,.01,0]];
 const MPROPS=[['mx','Mask X',-.6,.6,.01,0],['my','Mask Y',-.6,.6,.01,0],['mw','Mask width',.05,2,.01,.6],['mh','Mask height',.05,2,.01,.6],['mr','Mask rotation',-180,180,1,0],['mf','Mask feather',0,.6,.01,.05]];
 const ALLP=[...PROPS,...EPROPS,...CPROPS,...MPROPS],PDEF=Object.fromEntries(ALLP.map(p=>[p[0],p[5]]));
 const LEG={mx:['mask','x'],my:['mask','y'],mw:['mask','w'],mh:['mask','h'],mr:['mask','r'],mf:['mask','f'],cl:['crop','l'],cr:['crop','r'],ct:['crop','t'],cb:['crop','b']};
-const baseOf=(c,p)=>c.base[p]??(LEG[p]&&c[LEG[p][0]]?.[LEG[p][1]])??PDEF[p];
+const baseOf=(c,p)=>(c.base||{})[p]??(p==='fi'?c.i:undefined)??(LEG[p]&&c[LEG[p][0]]?.[LEG[p][1]])??PDEF[p];
 function kfVal(c,prop,u){const ks=(c.kf||[]).filter(k=>k[prop]!==undefined).sort((a,b)=>a.t-b.t);
   if(!ks.length)return baseOf(c,prop);if(u<=ks[0].t)return ks[0][prop];const L=ks[ks.length-1];if(u>=L.t)return L[prop];
   for(let i=0;i<ks.length-1;i++){const a=ks[i],b=ks[i+1];if(u>=a.t&&u<=b.t){const p=(u-a.t)/Math.max(1e-6,b.t-a.t);return a[prop]+(b[prop]-a[prop])*(EZ[a.e||'ease'])(p)}}return L[prop]}
 // ---------- per-frame effect state ----------
 const eo=p=>1-Math.pow(1-p,3),eio=EZ.ease;
 const q5=p=>p<.5?16*p**5:1-Math.pow(-2*p+2,5)/2,xo=p=>p>=1?1:1-Math.pow(2,-10*p),xio=p=>p<=0?0:p>=1?1:p<.5?Math.pow(2,20*p-10)/2:(2-Math.pow(2,-20*p+10))/2;
-function aeZ(f,p){p=clamp(p,0,1);const I=f.i;switch(f.t){
+function aeZ(f,p){p=clamp(p,0,1);const I=f._I??f.i;switch(f.t){
   case'aein':return[1+.5*I*q5(p),0];case'aeout':return[1+.5*I*(1-q5(p)),0];case'snap':return[1+.4*I*EZ.back(Math.min(1,p/.45)),0];
   case'crash':return[1+.9*I*xo(Math.min(1,p/.3)),0];case'inout':return[1+.4*I*(p<.3?q5(p/.3):p<.7?1:1-q5((p-.7)/.3)),0];
   case'velo':return[1+.6*I*xio(p),0];case'twist':{const e=q5(p);return[1+.35*I*e,.3*I*e]}
-  case'pulse':return[1+.15*I*(p<.2?EZ.out(p/.2):1-q5((p-.2)/.8)),0];case'push':return[1+.15*I*EZ.ease(p),0];case'shz':return[1+.3*I*q5(Math.min(1,p/.5)),0]}return[1,0]}
+  case'pulse':return[1+.15*I*(p<.2?EZ.out(p/.2):1-q5((p-.2)/.8)),0];case'push':return[1+.15*I*EZ.ease(p),0];case'shz':return[1+.3*I*q5(Math.min(1,p/.5)),0];case'elas':return[1+.35*I*EZ.elastic(p),0];case'dbl':return[1+.18*I*(p<.5?Math.sin(p*2*Math.PI):Math.sin((p-.5)*2*Math.PI))*(p<.5?1:1.4),0];
+  case'spin':{const e=q5(p);return[1+.3*I*Math.sin(p*Math.PI),e*2*Math.PI]}case'stairs':{const k=Math.min(2,Math.floor(p*3)),f2=(p*3)-k;return[1+.15*I*(k+EZ.snap(Math.min(1,f2*2.5))),0]}
+  case'whipz':return[1+.8*I*EZ.velo(p),0];case'outin':return[p<.5?1-.25*I*q5(p*2):1-.25*I+.65*I*EZ.snap((p-.5)*2),0]}return[1,0]}
 function fxState(t){const s={sc:1,rot:0,ox:0,oy:0,rgb:0,zb:0,fl:0,bk:0,gw:0,px:0,inv:0,mir:0,bwh:0,scn:0,lb:0,lk:0,gb:0,ex:0,hu:0,sep:0,sat:0,vig:0,zc:[.5,.5]};let zbest=0;
   const hsh=x=>{const v=Math.sin(x*127.1)*43758.5453;return v-Math.floor(v)};
-  for(const f of S.fx){if(t<f.s||t>=f.s+f.d)continue;const p=(t-f.s)/f.d,I=f.i,bell=Math.sin(p*Math.PI);
+  for(const f of S.fx){if(t<f.s||t>=f.s+f.d)continue;const p=(t-f.s)/f.d,I=(f.kf&&f.kf.some(k=>k.fi!==undefined))?kfVal(f,'fi',t-f.s):f.i,bell=Math.sin(p*Math.PI);f._I=I;
     if(FX[f.t]&&FX[f.t][3]==='ae'){const [z,r]=aeZ(f,p),[z0]=aeZ(f,(t-1/60-f.s)/f.d),ax=f.ax||0,ay=f.ay||0;
       s.sc*=z;s.rot+=r;s.ox+=ax*(1-z);s.oy+=-ay*(1-z);const v=Math.abs(Math.log(z/z0))*60*.2*(f.mb??1);s.zb+=Math.min(3,v);if(v>zbest){zbest=v;s.zc=[.5+ax,.5-ay]}
       if(f.t==='crash'||f.t==='shz'){const a=I*(1-p)**1.5*(f.t==='crash'?1:.6),k=Math.floor(t*40);s.ox+=a*.04*(hsh(k)-.5)*2;s.oy+=a*.04*(hsh(k+7)-.5)*2;s.rot+=a*.03*(hsh(k+3)-.5)}
@@ -584,7 +591,7 @@ function renderTL(){const L=total(),wpx=Math.max(L*pps+200,$('scroller').clientW
   $('L-t').innerHTML=S.texts.map(x=>`<div class="blk t${sel&&sel.k==='t'&&sel.id===x.id?' sel':''}" data-k="t" data-id="${x.id}" style="left:${x.s*pps}px;width:${Math.max(6,x.d*pps)}px"><span class="lbl">T ${esc(x.text.slice(0,30))}</span><div class="h l"></div><div class="h r"></div></div>`).join('');
   {const ends=[];for(const f of S.fx.slice().sort((a,b)=>a.s-b.s||a.id-b.id)){let r=ends.findIndex(e=>e<=f.s+1e-3);if(r<0){r=ends.length;ends.push(0)}ends[r]=f.s+f.d;f._row=r}
    $('L-f').style.height=(Math.max(1,ends.length)*36+2)+'px';$('h-f').style.height=$('L-f').style.height;
-   $('L-f').innerHTML=S.fx.map(f=>`<div class="blk f${f.t==='adjust'?' adj':''}${sel&&sel.k==='f'&&sel.id===f.id?' sel':''}" data-k="f" data-id="${f.id}" style="left:${f.s*pps}px;width:${Math.max(6,f.d*pps)}px;top:${3+(f._row||0)*36}px"><span class="lbl">${f.t==='adjust'?'◧ ':''}${FX[f.t]?FX[f.t][0]:f.t}</span>${f.t==='adjust'?(f.kf||[]).map(k=>`<i class="kfd" style="left:${k.t*pps}px"></i>`).join(''):''}<div class="h l"></div><div class="h r"></div></div>`).join('')}
+   $('L-f').innerHTML=S.fx.map(f=>`<div class="blk f${f.t==='adjust'?' adj':''}${sel&&sel.k==='f'&&sel.id===f.id?' sel':''}" data-k="f" data-id="${f.id}" style="left:${f.s*pps}px;width:${Math.max(6,f.d*pps)}px;top:${3+(f._row||0)*36}px"><span class="lbl">${f.t==='adjust'?'◧ ':''}${FX[f.t]?FX[f.t][0]:f.t}</span>${(f.kf||[]).length?(f.kf||[]).map(k=>`<i class="kfd" style="left:${k.t*pps}px"></i>`).join(''):''}<div class="h l"></div><div class="h r"></div></div>`).join('')}
   let a='';if(music){a=segs().map(g=>{const w=segLen(g)*pps;return `<div class="blk a${sel&&sel.k==='m'&&sel.id===g.id?' sel':''}" data-k="m" data-id="${g.id}" style="left:${g.s*pps}px;width:${Math.max(6,w)}px"><canvas class="wave" data-in="${g.in}" data-out="${g.out}" width="${Math.min(4000,Math.max(1,Math.round(w)))}" height="32"></canvas><span class="lbl">🎵 ${esc(music.name)}</span>${(S.mus.vk||[]).filter(k=>k.t>=g.s&&k.t<=g.s+segLen(g)).map(k=>`<i class="kfd" style="left:${(k.t-g.s)*pps}px"></i>`).join('')}<div class="h l"></div><div class="h r"></div></div>`}).join('')}
   a+=S.beats.map(b=>`<i class="bt" style="left:${b*pps}px"></i>`).join('');$('L-a').innerHTML=a;
   if(music&&music.peaks)$('L-a').querySelectorAll('canvas').forEach(wv=>{const g=wv.getContext('2d'),pk=music.peaks,a0=+wv.dataset.in/music.dur,a1=+wv.dataset.out/music.dur;g.fillStyle='#bff5df';for(let i=0;i<wv.width;i++){const v=pk[Math.floor((a0+(a1-a0)*i/wv.width)*pk.length)]||0;g.fillRect(i,16-v*15,1,v*30)}});
@@ -665,8 +672,9 @@ function renderInsp(){try{if(ccG!=='all')syncCC()}catch(e){}const box=$('p-insp'
       bindR('f-d',v=>f.d=v);$('f-del').onclick=delSel;$('a-cc').onclick=()=>{ccG='adj';document.querySelector('[data-t=p-cc]').click();[...$('cctgt').children].forEach(x=>x.classList.toggle('on',x.dataset.g==='adj'));syncCC()};
       AJP.forEach(([p])=>{const i=$('c-'+p);if(!i)return;i.onpointerdown=snap;i.oninput=()=>{setProp(f,p,+i.value);i.nextElementSibling.textContent=(+i.value).toFixed(+i.step<1?2:0)}});
       box.querySelectorAll('[data-kp]').forEach(b=>b.onclick=()=>{snap();toggleKf(f,b.dataset.kp);renderTL()});return}
-    const ae=FX[f.t][3]==='ae';box.innerHTML=`<h4>${FX[f.t][0]}</h4>${rowR('f-i',ae?'Zoom amount':'Strength',.1,ae?4:2,.05,f.i)}${rowR('f-d','Length',.05,4,.05,f.d,'s')}${ae?rowR('f-mb','Motion blur',0,3,.05,f.mb??1)+rowR('f-ax','Zoom point X',-.5,.5,.01,f.ax||0)+rowR('f-ay','Zoom point Y',-.5,.5,.01,f.ay||0)+'<p class="note">Tip: click on the preview to set the zoom point.</p><div class="grid2" style="margin-top:4px"><button class="btn sm" id="f-ease">Ease: '+(f.t)+'</button><button class="btn sm" id="f-c">Center point</button></div>':''}<button class="btn" id="f-del" style="width:100%;margin-top:6px">Delete effect</button>`;
-    bindR('f-i',v=>f.i=v);bindR('f-d',v=>f.d=v);if(ae){bindR('f-mb',v=>f.mb=v);bindR('f-ax',v=>f.ax=v);bindR('f-ay',v=>f.ay=v);
+    const ae=FX[f.t][3]==='ae';f.base=f.base||{};f.kf=f.kf||[];box.innerHTML=`<h4>${FX[f.t][0]}</h4>${kRows([['fi',ae?'Zoom amount':'Strength',0,ae?4:3,.05,1]],f)}<p class="note">◆ = keyframe the strength (e.g. shake strong → weak). Move the playhead inside the effect first.</p>${rowR('f-d','Length',.05,4,.05,f.d,'s')}${ae?rowR('f-mb','Motion blur',0,3,.05,f.mb??1)+rowR('f-ax','Zoom point X',-.5,.5,.01,f.ax||0)+rowR('f-ay','Zoom point Y',-.5,.5,.01,f.ay||0)+'<p class="note">Tip: click on the preview to set the zoom point.</p><div class="grid2" style="margin-top:4px"><button class="btn sm" id="f-ease">Ease: '+(f.t)+'</button><button class="btn sm" id="f-c">Center point</button></div>':''}<button class="btn" id="f-del" style="width:100%;margin-top:6px">Delete effect</button>`;
+    {const i=$('c-fi');i.onpointerdown=snap;i.oninput=()=>{const v=+i.value;if(f.kf.some(k=>k.fi!==undefined))setProp(f,'fi',v);else f.i=v;i.nextElementSibling.textContent=v.toFixed(2)};box.querySelectorAll('[data-kp]').forEach(b=>b.onclick=()=>{snap();toggleKf(f,b.dataset.kp);renderTL()})}
+    bindR('f-d',v=>f.d=v);if(ae){bindR('f-mb',v=>f.mb=v);bindR('f-ax',v=>f.ax=v);bindR('f-ay',v=>f.ay=v);
       const ks=Object.keys(FX).filter(k=>FX[k][3]==='ae');$('f-ease').textContent='Type: '+FX[f.t][0]+' ⟳';$('f-ease').onclick=()=>{snap();f.t=ks[(ks.indexOf(f.t)+1)%ks.length];renderTL()};$('f-c').onclick=()=>{snap();f.ax=0;f.ay=0;renderTL()}}$('f-del').onclick=delSel;return}
   if(sel.k==='m'){const g=segs().find(g=>g.id===sel.id);if(!g){sel=null;return renderInsp()}const kAt=(S.mus.vk||[]).find(k=>Math.abs(k.t-T)<.03);
     box.innerHTML=`<h4>Music part</h4><p class="note">${fmt(g.in)} → ${fmt(g.out)} of the song. Drag the middle to move it, drag the edges to make it shorter. S splits, Q / W trim to the playhead.</p>
@@ -680,7 +688,7 @@ function renderInsp(){try{if(ccG!=='all')syncCC()}catch(e){}const box=$('p-insp'
     $('mu-fi').onclick=()=>musFade('in');$('mu-fo').onclick=()=>musFade('out');$('mu-kc').onclick=()=>{snap();S.mus.vk=[];renderTL()};$('mu-del').onclick=delSel}}
 function kRows(L,o){const c=o||S.clips.find(c=>c.id===sel.id),u=uOf(c),kAt=(c.kf||[]).find(k=>Math.abs(k.t-u)<.03);
   return L.map(([p,l,a,b,s])=>`<div class="row kf"><label for="c-${p}">${l}</label><input type="range" id="c-${p}" min="${a}" max="${b}" step="${s}" value="${kfVal(c,p,u)}"><output>${(+kfVal(c,p,u)).toFixed(s<1?2:0)}</output><button class="kfb${kAt&&kAt[p]!==undefined?' on':''}" data-kp="${p}" title="Keyframe ${l}">◆</button></div>`).join('')}
-const ZP={zin:['Smooth zoom in'],zout:['Smooth zoom out'],snap:['Snap zoom'],crash:['Crash zoom'],inout:['Zoom in → out'],velo:['Velocity zoom'],twist:['Twist zoom'],pulse:['Beat pulse'],push:['Slow push'],punch:['Punch in (stays)']};
+const ZP={zin:['Smooth zoom in'],zout:['Smooth zoom out'],snap:['Snap zoom'],crash:['Crash zoom'],inout:['Zoom in → out'],velo:['Velocity zoom'],twist:['Twist zoom'],pulse:['Beat pulse'],push:['Slow push'],punch:['Punch in (stays)'],elastic:['Elastic zoom'],double:['Double punch'],spin:['Spin 360 zoom'],stairs:['Stair zoom (3 steps)'],whip:['Whip zoom'],outin:['Zoom out → in'],drift:['Drift (zoom + pan)'],bounce:['Bounce back']};
 function addZoom(c){layout();const u0=+clamp(T-c._s,0,clipLen(c)).toFixed(3),d=c.zd??.6,a=c.za??1,s0=kfVal(c,'sc',u0),zp=c.zp||{x:0,y:0},L=clipLen(c);snap();c.kf=c.kf||[];
   const put=(t,sc,e,extra={})=>{t=+clamp(t,0,L).toFixed(3);c.kf=c.kf.filter(k=>Math.abs(k.t-t)>.02);const s=sc*1;c.kf.push({t,e,sc:s,x:+(zp.x*(1-s/Math.max(.01,s0))*s0/ (s0||1)).toFixed(4),y:+(zp.y*(1-s/Math.max(.01,s0))).toFixed(4),...extra})};
   const k=(m)=>s0*(1+m*a);
@@ -688,7 +696,12 @@ function addZoom(c){layout();const u0=+clamp(T-c._s,0,clipLen(c)).toFixed(3),d=c
     case'snap':put(u0,s0,'back');put(u0+d,k(.35),'strong');break;case'crash':put(u0,s0,'snap');put(u0+d*.35,k(.9),'strong');put(u0+d,k(.8),'ease');break;
     case'inout':put(u0,s0,'strong');put(u0+d*.3,k(.4),'linear');put(u0+d*.7,k(.4),'strong');put(u0+d,s0,'strong');break;case'velo':put(u0,s0,'velo');put(u0+d,k(.6),'strong');break;
     case'twist':put(u0,s0,'strong',{r:kfVal(c,'r',u0)});put(u0+d,k(.35),'strong',{r:kfVal(c,'r',u0)+15*a});break;case'pulse':put(u0,s0,'snap');put(u0+.08,k(.15),'strong');put(u0+Math.max(.2,d),s0,'strong');break;
-    case'push':put(u0,s0,'ease');put(u0+Math.max(d,1.5),k(.15),'ease');break;case'punch':put(u0,s0,'snap');put(u0+Math.min(d,.25),k(.3),'hold');break}
+    case'push':put(u0,s0,'ease');put(u0+Math.max(d,1.5),k(.15),'ease');break;case'punch':put(u0,s0,'snap');put(u0+Math.min(d,.25),k(.3),'hold');break;
+    case'elastic':put(u0,s0,'elastic');put(u0+d,k(.35),'ease');break;case'double':put(u0,s0,'snap');put(u0+d*.2,k(.2),'strong');put(u0+d*.45,s0,'snap');put(u0+d*.65,k(.35),'strong');put(u0+d,s0,'ease');break;
+    case'spin':{const r0=kfVal(c,'r',u0);put(u0,s0,'strong',{r:r0});put(u0+d*.5,k(.3),'strong',{r:r0+180});put(u0+d,s0,'strong',{r:r0+360});break}
+    case'stairs':put(u0,s0,'snap');put(u0+d*.15,k(.15),'hold');put(u0+d*.33,k(.15),'snap');put(u0+d*.48,k(.3),'hold');put(u0+d*.66,k(.3),'snap');put(u0+d*.81,k(.45),'hold');break;
+    case'whip':put(u0,s0,'velo');put(u0+Math.min(d,.25),k(.8),'strong');break;case'outin':put(u0,s0,'strong');put(u0+d*.5,s0*.8,'snap');put(u0+d,k(.5),'strong');break;
+    case'drift':{const x0=kfVal(c,'x',u0);put(u0,s0,'linear',{x:x0});put(u0+Math.max(d,2),k(.12),'linear',{x:x0-.06*a});break}case'bounce':put(u0,s0,'back');put(u0+d*.5,k(.3),'back');put(u0+d,s0,'ease');break}
   c.kf.sort((a,b)=>a.t-b.t);renderTL()}
 const uOf=o=>o.t&&o.d!==undefined&&o.s!==undefined?clamp(T-o.s,0,o.d):clamp(T-o._s,0,clipLen(o));
 function setProp(c,p,v){const u=uOf(c);c.kf=c.kf||[];const has=c.kf.some(k=>k[p]!==undefined);
@@ -710,7 +723,7 @@ function trimTo(side){layout();if(sel&&sel.k==='m'){const g=segs().find(g=>g.id=
   if(side==='l'){c.in+=u*c.speed;c.kf=(c.kf||[]).filter(k=>k.t>=u).map(k=>({...k,t:k.t-u}));T=c._s}else{c.out=c.in+u*c.speed;c.kf=(c.kf||[]).filter(k=>k.t<=u)}renderTL()}
 function split(){layout();if(sel&&sel.k==='m'){splitMusic();return}const [c,i]=clipAt(T);if(!c){splitMusic();return}const u=T-c._s;if(u<.05||clipLen(c)-u<.05)return;snap();const n=JSON.parse(JSON.stringify(c));n.id=uid++;
   const cut=c.in+u*c.speed;c.out=cut;n.in=cut;n.kf=(c.kf||[]).filter(k=>k.t>u).map(k=>({...k,t:k.t-u}));c.kf=(c.kf||[]).filter(k=>k.t<=u);n.tr=c.tr;c.tr='none';S.clips.splice(i+1,0,n);sel={k:'c',id:n.id};renderTL()}
-$('split').onclick=split;$('addall').onclick=()=>{const vs=media.filter(m=>m.type!=='audio');if(!vs.length)return;snap();vs.forEach(m=>addClip(m,true));renderTL()};$('trl').onclick=()=>trimTo('l');$('trr').onclick=()=>trimTo('r');
+$('split').onclick=split;$('delbtn').onclick=delSel;$('addall').onclick=()=>{const vs=media.filter(m=>m.type!=='audio');if(!vs.length)return;snap();vs.forEach(m=>addClip(m,true));renderTL()};$('trl').onclick=()=>trimTo('l');$('trr').onclick=()=>trimTo('r');
 // ---------- side panels ----------
 document.querySelectorAll('.tabs').forEach(g=>g.onclick=e=>{const b=e.target.closest('button');if(!b)return;g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
   const panel=g.parentElement;panel.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id===b.dataset.t))});
@@ -723,7 +736,9 @@ $('txtbtns').innerHTML=Object.entries(TXT).map(([k,v])=>`<button class="btn fxb"
 $('txtbtns').onclick=e=>{const b=e.target.closest('[data-tx]');if(!b)return;snap();const x={id:uid++,s:+T.toFixed(3),d:2,x:0,y:b.dataset.tx==='sub'?.7:b.dataset.tx==='name'?.82:0,...TXT[b.dataset.tx][2]};S.texts.push(x);sel={k:'t',id:x.id};
   document.querySelector('[data-t=p-insp]').click();renderTL()};
 $('beatfx').innerHTML=Object.entries(FX).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
-$('ccrows').innerHTML=CC.map(([k,n,a,b,g],i)=>(i===0||CC[i-1][4]!==g?`<h4>${g}</h4>`:'')+`<div class="row"><label for="cc-${k}">${n}</label><input type="range" id="cc-${k}" class="${/h$/.test(k)&&b===1&&a===0&&k!=='sha'?'hue':''}" min="${a}" max="${b}" step=".01"><output></output></div>`).join('');
+{const BASIC=['exp','con','hl','sd','tmp','tnt','sat','vb','glo','shp','grn','fade','vig'],row=([k,n,a,b])=>`<div class="row"><label for="cc-${k}">${n}</label><input type="range" id="cc-${k}" class="${/h$/.test(k)&&b===1&&a===0&&k!=='sha'?'hue':''}" min="${a}" max="${b}" step=".01"><output></output></div>`;
+ const grp=L=>L.map((c,i)=>(i===0||L[i-1][4]!==c[4]?`<h4>${c[4]}</h4>`:'')+row(c)).join('');
+ $('ccrows').innerHTML=`<h4>Adjust</h4>`+BASIC.map(k=>row(CC.find(c=>c[0]===k))).join('')+`<details class="more"><summary>More settings (split toning, HSL, curves…)</summary>${grp(CC.filter(c=>!BASIC.includes(c[0])))}</details>`}
 const ccClip=()=>{const c=sel&&sel.k==='c'?S.clips.find(c=>c.id===sel.id):clipAt(T)[0];return c};
 const ccAdj=()=>{const f=sel&&sel.k==='f'?S.fx.find(f=>f.id===sel.id&&f.t==='adjust'):null;return f||S.fx.find(f=>f.t==='adjust'&&T>=f.s&&T<f.s+f.d)};
 const ccObj=(make)=>{if(ccG==='all')return S.cc;if(ccG==='adj'){const f=ccAdj();if(!f)return null;f.cc=f.cc||CC0();return f.cc}const c=ccClip();if(!c)return null;if(!c.cc&&make)c.cc=Object.assign(CC0(),S.cc);return c.cc||null};
