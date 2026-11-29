@@ -6,7 +6,7 @@
 <title>FrameUp Studio</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b0b0e">
-<link rel="icon" href="icon-192.png">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Anton&family=Bebas+Neue&display=swap" rel="stylesheet">
@@ -21,7 +21,7 @@
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.4 Poppins,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
 header{display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--line);flex:none;background:linear-gradient(180deg,#14141b,#0d0d12)}
-.logo{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-weight:800;background:linear-gradient(135deg,var(--or),var(--or2));box-shadow:0 4px 18px rgba(255,77,26,.4)}
+.logo{width:32px;height:32px;border-radius:9px;display:block;box-shadow:0 4px 18px rgba(255,77,26,.4)}
 header h1 small{font-size:10px;color:var(--dim);font-weight:600;margin-left:4px;vertical-align:middle;border:1px solid var(--line);border-radius:6px;padding:1px 5px}
 .btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px;margin-right:5px}.btn.ic svg{margin:0}.btn.ic{padding:7px 9px}
 .playb{width:46px;height:46px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--or),var(--or2));color:#fff;font-size:16px;cursor:pointer;box-shadow:0 6px 22px rgba(255,77,26,.45);transition:transform .12s}.playb:hover{transform:scale(1.06)}.playb.on{background:#fff;color:#111}
@@ -108,7 +108,7 @@ a.dl{display:block;text-align:center;text-decoration:none;margin-top:8px}
 </head>
 <body>
 <header>
-  <div class="logo">F</div><h1>Frame<b>Up</b> Studio <small>3.4</small></h1>
+  <img class="logo" src="logo.svg" alt="FrameUp"><h1>Frame<b>Up</b> Studio <small>3.5</small></h1>
   <span class="sp"></span>
   <select id="aspect" style="width:auto"><option value="1080x1080">1:1 · 1080×1080</option><option value="1080x1920">9:16 · 1080×1920</option><option value="1080x1350">4:5 · 1080×1350</option><option value="1920x1080">16:9 · 1920×1080</option></select>
   <button class="btn ic" id="undo" title="Undo (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button class="btn ic" id="redo" title="Redo (Ctrl+Y)"><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
