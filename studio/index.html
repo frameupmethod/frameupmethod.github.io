@@ -116,7 +116,7 @@ a.dl{display:block;text-align:center;text-decoration:none;margin-top:8px}
 </head>
 <body>
 <header>
-  <img class="logo" src="logo.svg" alt="FrameUp"><h1>Frame<b>Up</b> Studio <small>3.9</small></h1>
+  <img class="logo" src="logo.svg" alt="FrameUp"><h1>Frame<b>Up</b> Studio <small>3.9.1</small></h1>
   <span class="sp"></span>
   <select id="aspect" style="width:auto"><option value="1080x1080">1:1 · 1080×1080</option><option value="1080x1920">9:16 · 1080×1920</option><option value="1080x1350">4:5 · 1080×1350</option><option value="1920x1080">16:9 · 1920×1080</option></select>
   <button class="btn ic" id="undo" title="Undo (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button class="btn ic" id="redo" title="Redo (Ctrl+Y)"><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
@@ -238,7 +238,7 @@ const PRE={None:{},'Velocity edit':{con:.35,sat:.2,cl:.4,shp:.5,vig:.35,bl:.3,hl
 const media=[];let music=null;            // media files are not part of undo
 let S={clips:[],texts:[],fx:[],beats:[],cc:CC0(),mus:{off:0,vol:1}};
 let ccG='all',ccOff=false;
-let undoS=[],redoS=[],sel=null,T=0,playing=false,pps=90,uid=1,exporting=false;
+window.playingNow=()=>playing&&!stalled;let undoS=[],redoS=[],sel=null,T=0,playing=false,pps=90,uid=1,exporting=false;
 const snap=()=>{undoS.push(JSON.stringify(S));if(undoS.length>80)undoS.shift();redoS=[]};
 const clipLen=c=>(c.out-c.in)/c.speed;
 function layout(){let t=0;for(const c of S.clips){t+=c.gap||0;c._s=t;t+=clipLen(c)}return t}
@@ -536,7 +536,7 @@ $('clrbeats').onclick=()=>{snap();S.beats=[];renderTL()};
 // ---------- playback ----------
 let lastSeek=new Map();
 function clipAt(t){for(let i=0;i<S.clips.length;i++){const c=S.clips[i];if(t>=c._s&&t<c._s+clipLen(c))return[c,i]}return[null,-1]}
-function syncMedia(){layout();const [c,i]=clipAt(T),tr=blendTr(T),act=[];if(c)act.push(c);if(tr){for(const k of [tr.a,tr.b])if(!act.includes(k))act.push(k)}
+function syncMedia(){const playing=window.playingNow?.()??false;layout();const [c,i]=clipAt(T),tr=blendTr(T),act=[];if(c)act.push(c);if(tr){for(const k of [tr.a,tr.b])if(!act.includes(k))act.push(k)}
   const els=new Map();for(const k of act){const m=M(k.m);if(m.type==='video'&&!els.has(m.el))els.set(m.el,k)}
   for(const m of media)if(m.type==='video'&&!els.has(m.el)&&!m.el.paused)m.el.pause();
   for(const [el,k] of els){const m=M(k.m),raw=k.in+(T-k._s)*k.speed,tgt=clamp(raw,0,Math.max(0,m.dur-.12)),frozen=T<k._s||raw>=m.dur-.12;
@@ -596,14 +596,18 @@ function render(){const [W0,H0]=$('aspect').value.split('x').map(Number),pqv=$('
   else if(c)drawClip(c,f,{},W,H,q);
   for(const x of S.texts)drawText(x,T)}
 let last=performance.now(),dirtyR=true;addEventListener('input',()=>dirtyR=true,true);addEventListener('pointerdown',()=>dirtyR=true,true);
-let pokeT=0,waitF=true;['pointerdown','pointermove','keydown','input','wheel','drop'].forEach(e=>addEventListener(e,()=>{pokeT=performance.now()},true));
+let pokeT=0,waitF=true,stalled=false;
+function expStall(){const [c]=clipAt(T),tr=blendTr(T),ks=[c,tr&&tr.a,tr&&tr.b].filter(Boolean);for(const k of ks){const m=M(k.m);if(!m||m.type!=='video')continue;const raw=k.in+(T-k._s)*k.speed;if(T<k._s||raw>=m.dur-.12)continue;if(m.el.readyState<3||m.el.seeking)return true}return false}
+document.addEventListener('visibilitychange',()=>{if(exporting&&document.hidden){try{rec&&rec.state==='recording'&&rec.pause()}catch(e){}for(const m of media)if(m.type==='video')m.el.pause();music&&music.el.pause()}});['pointerdown','pointermove','keydown','input','wheel','drop'].forEach(e=>addEventListener(e,()=>{pokeT=performance.now()},true));
 function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;
-  if(playing){T+=dt;const L=total();if(T>=L){if(exporting)finishExport();T=L;playing=false;$('play').textContent='▶'}}
+  {const st=exporting&&playing&&expStall();if(st){window._ss=window._ss||now}else window._ss=0;stalled=exporting&&playing&&(document.hidden||(st&&now-window._ss<1500))}
+  if(exporting&&rec){if(stalled&&rec.state==='recording')rec.pause();else if(!stalled&&rec.state==='paused')rec.resume()}
+  if(playing&&!stalled){T+=dt;const L=total();if(T>=L){if(exporting)finishExport();T=L;playing=false;$('play').textContent='▶'}}
   syncMedia();const idle=now-(window._lr||0);if(playing||exporting||dirtyR||T!==window._lt||(now-pokeT<450&&idle>33)||idle>(waitF?120:1500)){window._lr=now;window._lt=T;dirtyR=false;waitF=false;render()}$('ph').style.left=T*pps+'px';$('time').textContent=fmt(T)+' / '+fmt(total());
   if(exporting)$('prog').style.width=(T/total()*100)+'%';requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 function setPlay(p){if(!S.clips.length&&!S.texts.length&&!music)return;audioCtx()?.resume();playing=p;if(p&&T>=total()-.02)T=0;$('play').textContent=p?'❚❚':'▶';$('play').classList.toggle('on',p);if(!p){for(const m of media)if(m.type==='video')m.el.pause();if(music)music.el.pause()}}
-$('play').onclick=()=>setPlay(!playing);$('tostart').onclick=()=>{T=0};
+$('play').onclick=()=>{if(!exporting)setPlay(!playing)};$('tostart').onclick=()=>{T=0};
 // ---------- timeline ----------
 function renderTL(){const L=total(),wpx=Math.max(L*pps+200,$('scroller').clientWidth);$('lanes').style.width=wpx+'px';
   let r='';const step=pps>=200?.5:pps>=80?1:pps>=40?2:5;for(let t=0;t<=L+5;t+=step)r+=`<i style="left:${t*pps}px">${fmt(t).replace(/\.\d+$/,'')}</i>`;$('ruler').innerHTML=r;
@@ -618,7 +622,7 @@ function renderTL(){const L=total(),wpx=Math.max(L*pps+200,$('scroller').clientW
   if(music&&music.peaks)$('L-a').querySelectorAll('canvas').forEach(wv=>{const g=wv.getContext('2d'),pk=music.peaks,a0=+wv.dataset.in/music.dur,a1=+wv.dataset.out/music.dur;g.fillStyle='#bff5df';for(let i=0;i<wv.width;i++){const v=pk[Math.floor((a0+(a1-a0)*i/wv.width)*pk.length)]||0;g.fillRect(i,16-v*15,1,v*30)}});
   renderInsp()}
 $('zoom').oninput=e=>{pps=+e.target.value;renderTL()};
-function seekFromX(x){const r=$('lanes').getBoundingClientRect();T=clamp((x-r.left)/pps,0,total());if(playing)setPlay(false)}
+function seekFromX(x){if(exporting)return;const r=$('lanes').getBoundingClientRect();T=clamp((x-r.left)/pps,0,total());if(playing)setPlay(false)}
 let drag=null;
 $('lanes').addEventListener('pointerdown',e=>{const b=e.target.closest('.blk');
   if(!b){seekFromX(e.clientX);drag={seek:1};$('lanes').setPointerCapture(e.pointerId);if(!e.target.closest('.ruler')){sel=null;renderTL()}return}
@@ -840,7 +844,7 @@ addEventListener('dragover',e=>{e.preventDefault();$('scroller').classList.toggl
     let idx=S.clips.findIndex(o=>px<o._s+clipLen(o)/2);if(idx<0)idx=S.clips.length;S.clips.splice(idx,0,c);sel={k:'c',id:c.id};renderTL();return}
   if(e.dataTransfer.files.length)importFiles([...e.dataTransfer.files])});
 // ---------- keys ----------
-document.addEventListener('keydown',e=>{if(e.target.matches('input[type=text],textarea,input[type=number]'))return;if(e.target.matches('select'))return;
+document.addEventListener('keydown',e=>{if(exporting)return;if(e.target.matches('input[type=text],textarea,input[type=number]'))return;if(e.target.matches('select'))return;
   const k=e.key.toLowerCase();if(e.code==='Space'){e.preventDefault();setPlay(!playing)}else if(k==='s'&&!e.ctrlKey)split();else if(k==='q')trimTo('l');else if(k==='w')trimTo('r');else if(k==='k')keyAll();else if(k==='z'&&!e.ctrlKey&&!e.metaKey)zoomPop();
   else if(k==='b'){snap();S.beats.push(+T.toFixed(3));S.beats.sort((a,b)=>a-b);renderTL()}else if(k==='delete'||k==='backspace')delSel();
   else if((e.ctrlKey||e.metaKey)&&k==='z'){e.preventDefault();e.shiftKey?$('redo').click():$('undo').click()}else if((e.ctrlKey||e.metaKey)&&k==='y')$('redo').click();
@@ -853,7 +857,7 @@ $('export').onclick=()=>{if(exporting||!S.clips.length)return;audioCtx();actx.re
   rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:+$('vbr').value*1e6,audioBitsPerSecond:256e3});chunks=[];rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
   rec.onstop=()=>{const blob=new Blob(chunks,{type:mime||'video/webm'}),ext=/mp4/.test(mime)?'mp4':'webm',url=URL.createObjectURL(blob);
     $('dlbox').innerHTML=`<a class="btn main dl" href="${url}" download="frameup_edit.${ext}">⬇ Download ${ext.toUpperCase()} (${(blob.size/1048576).toFixed(1)} MB)</a>`;$('export').textContent='Export video';$('export').disabled=false};
-  exporting=true;$('export').textContent='Recording…';$('export').disabled=true;sel=null;T=0;setPlay(false);setTimeout(()=>{rec.start(250);setPlay(true)},300)};
+  exporting=true;$('export').textContent='Recording… keep this window open';$('export').disabled=true;sel=null;T=0;setPlay(false);setTimeout(()=>{rec.start(250);setPlay(true)},300)};
 function finishExport(){exporting=false;setTimeout(()=>rec&&rec.state!=='inactive'&&rec.stop(),200);$('prog').style.width='100%'}
 // ---------- app shell ----------
 const local=/^(127\.0\.0\.1|localhost)$/.test(location.hostname),standalone=matchMedia('(display-mode: standalone)').matches;
