@@ -98,7 +98,7 @@ details.more{margin-top:10px;border:1px solid var(--line);border-radius:10px;pad
 .blk .h{position:absolute;top:0;bottom:0;width:10px;cursor:ew-resize;background:rgba(255,255,255,.35);z-index:2}.blk .h:hover{background:rgba(255,255,255,.7)}.blk .h.l{left:0}.blk .h.r{right:0}
 .blk.v{background-color:var(--v)}.blk.t{background-color:var(--t)}.blk.f{background-color:var(--f)}.blk.a{background-color:var(--a)}
 .blk .lbl{position:relative;text-shadow:0 1px 2px #000;pointer-events:none}
-.kfd{position:absolute;bottom:2px;width:8px;height:8px;background:#ffcf3d;transform:rotate(45deg);margin-left:-4px;pointer-events:none}
+.kfd{position:absolute;bottom:2px;width:10px;height:10px;background:#ffcf3d;transform:rotate(45deg);margin-left:-5px;cursor:ew-resize;z-index:3;box-shadow:0 0 0 1px #0008}.kfd:before{content:'';position:absolute;inset:-6px}.kfd:hover,.kfd.drag{background:#fff;transform:rotate(45deg) scale(1.3)}
 .trm{position:absolute;top:0;bottom:0;width:12px;margin-left:-6px;background:repeating-linear-gradient(45deg,#fff 0 3px,transparent 3px 6px);opacity:.55;pointer-events:none}
 .bt{position:absolute;bottom:0;width:2px;height:12px;background:#ffe27a;pointer-events:none}
 .wave{position:absolute;inset:0;opacity:.55;pointer-events:none}
@@ -116,7 +116,7 @@ a.dl{display:block;text-align:center;text-decoration:none;margin-top:8px}
 </head>
 <body>
 <header>
-  <img class="logo" src="logo.svg" alt="FrameUp"><h1>Frame<b>Up</b> Studio <small>3.7</small></h1>
+  <img class="logo" src="logo.svg" alt="FrameUp"><h1>Frame<b>Up</b> Studio <small>3.8</small></h1>
   <span class="sp"></span>
   <select id="aspect" style="width:auto"><option value="1080x1080">1:1 · 1080×1080</option><option value="1080x1920">9:16 · 1080×1920</option><option value="1080x1350">4:5 · 1080×1350</option><option value="1920x1080">16:9 · 1920×1080</option></select>
   <button class="btn ic" id="undo" title="Undo (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button class="btn ic" id="redo" title="Redo (Ctrl+Y)"><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
@@ -607,12 +607,12 @@ $('play').onclick=()=>setPlay(!playing);$('tostart').onclick=()=>{T=0};
 function renderTL(){const L=total(),wpx=Math.max(L*pps+200,$('scroller').clientWidth);$('lanes').style.width=wpx+'px';
   let r='';const step=pps>=200?.5:pps>=80?1:pps>=40?2:5;for(let t=0;t<=L+5;t+=step)r+=`<i style="left:${t*pps}px">${fmt(t).replace(/\.\d+$/,'')}</i>`;$('ruler').innerHTML=r;
   layout();
-  $('L-v').innerHTML=S.clips.map(c=>{const m=M(c.m),w=clipLen(c)*pps;return `<div class="blk v${sel&&sel.k==='c'&&sel.id===c.id?' sel':''}" data-k="c" data-id="${c.id}" style="left:${c._s*pps}px;width:${Math.max(6,w)}px;background-image:url(${m?m.th:''})"><span class="lbl">${esc(m?m.name:'')}${c.speed!==1?' · '+c.speed.toFixed(2)+'×':''}</span>${(c.kf||[]).map(k=>`<i class="kfd" style="left:${k.t*pps}px"></i>`).join('')}<div class="h l"></div><div class="h r"></div></div>${c.tr&&c.tr!=='none'?`<i class="trm" style="left:${(c._s+clipLen(c))*pps}px"></i>`:''}`}).join('');
-  $('L-t').innerHTML=S.texts.map(x=>`<div class="blk t${sel&&sel.k==='t'&&sel.id===x.id?' sel':''}" data-k="t" data-id="${x.id}" style="left:${x.s*pps}px;width:${Math.max(6,x.d*pps)}px"><span class="lbl">T ${esc(x.text.slice(0,30))}</span>${(x.kf||[]).map(k=>`<i class="kfd" style="left:${k.t*pps}px"></i>`).join('')}<div class="h l"></div><div class="h r"></div></div>`).join('');
+  $('L-v').innerHTML=S.clips.map(c=>{const m=M(c.m),w=clipLen(c)*pps;return `<div class="blk v${sel&&sel.k==='c'&&sel.id===c.id?' sel':''}" data-k="c" data-id="${c.id}" style="left:${c._s*pps}px;width:${Math.max(6,w)}px;background-image:url(${m?m.th:''})"><span class="lbl">${esc(m?m.name:'')}${c.speed!==1?' · '+c.speed.toFixed(2)+'×':''}</span>${(c.kf||[]).map((k,i)=>`<i class="kfd" data-ki="${i}" title="Drag to move · double-click to delete" style="left:${k.t*pps}px"></i>`).join('')}<div class="h l"></div><div class="h r"></div></div>${c.tr&&c.tr!=='none'?`<i class="trm" style="left:${(c._s+clipLen(c))*pps}px"></i>`:''}`}).join('');
+  $('L-t').innerHTML=S.texts.map(x=>`<div class="blk t${sel&&sel.k==='t'&&sel.id===x.id?' sel':''}" data-k="t" data-id="${x.id}" style="left:${x.s*pps}px;width:${Math.max(6,x.d*pps)}px"><span class="lbl">T ${esc(x.text.slice(0,30))}</span>${(x.kf||[]).map((k,i)=>`<i class="kfd" data-ki="${i}" title="Drag to move · double-click to delete" style="left:${k.t*pps}px"></i>`).join('')}<div class="h l"></div><div class="h r"></div></div>`).join('');
   {const ends=[];for(const f of S.fx.slice().sort((a,b)=>a.s-b.s||a.id-b.id)){let r=ends.findIndex(e=>e<=f.s+1e-3);if(r<0){r=ends.length;ends.push(0)}ends[r]=f.s+f.d;f._row=r}
    $('L-f').style.height=(Math.max(1,ends.length)*36+2)+'px';$('h-f').style.height=$('L-f').style.height;
-   $('L-f').innerHTML=S.fx.map(f=>`<div class="blk f${f.t==='adjust'?' adj':''}${sel&&sel.k==='f'&&sel.id===f.id?' sel':''}" data-k="f" data-id="${f.id}" style="left:${f.s*pps}px;width:${Math.max(6,f.d*pps)}px;top:${3+(f._row||0)*36}px"><span class="lbl">${f.t==='adjust'?'◧ ':''}${FX[f.t]?FX[f.t][0]:f.t}</span>${(f.kf||[]).length?(f.kf||[]).map(k=>`<i class="kfd" style="left:${k.t*pps}px"></i>`).join(''):''}<div class="h l"></div><div class="h r"></div></div>`).join('')}
-  let a='';if(music){a=segs().map(g=>{const w=segLen(g)*pps;return `<div class="blk a${sel&&sel.k==='m'&&sel.id===g.id?' sel':''}" data-k="m" data-id="${g.id}" style="left:${g.s*pps}px;width:${Math.max(6,w)}px"><canvas class="wave" data-in="${g.in}" data-out="${g.out}" width="${Math.min(4000,Math.max(1,Math.round(w)))}" height="32"></canvas><span class="lbl">🎵 ${esc(music.name)}</span>${(S.mus.vk||[]).filter(k=>k.t>=g.s&&k.t<=g.s+segLen(g)).map(k=>`<i class="kfd" style="left:${(k.t-g.s)*pps}px"></i>`).join('')}<div class="h l"></div><div class="h r"></div></div>`}).join('')}
+   $('L-f').innerHTML=S.fx.map(f=>`<div class="blk f${f.t==='adjust'?' adj':''}${sel&&sel.k==='f'&&sel.id===f.id?' sel':''}" data-k="f" data-id="${f.id}" style="left:${f.s*pps}px;width:${Math.max(6,f.d*pps)}px;top:${3+(f._row||0)*36}px"><span class="lbl">${f.t==='adjust'?'◧ ':''}${FX[f.t]?FX[f.t][0]:f.t}</span>${(f.kf||[]).length?(f.kf||[]).map((k,i)=>`<i class="kfd" data-ki="${i}" title="Drag to move · double-click to delete" style="left:${k.t*pps}px"></i>`).join(''):''}<div class="h l"></div><div class="h r"></div></div>`).join('')}
+  let a='';if(music){a=segs().map(g=>{const w=segLen(g)*pps;return `<div class="blk a${sel&&sel.k==='m'&&sel.id===g.id?' sel':''}" data-k="m" data-id="${g.id}" style="left:${g.s*pps}px;width:${Math.max(6,w)}px"><canvas class="wave" data-in="${g.in}" data-out="${g.out}" width="${Math.min(4000,Math.max(1,Math.round(w)))}" height="32"></canvas><span class="lbl">🎵 ${esc(music.name)}</span>${(S.mus.vk||[]).filter(k=>k.t>=g.s&&k.t<=g.s+segLen(g)).map(k=>`<i class="kfd" data-mi="${S.mus.vk.indexOf(k)}" title="Drag to move · double-click to delete" style="left:${(k.t-g.s)*pps}px"></i>`).join('')}<div class="h l"></div><div class="h r"></div></div>`}).join('')}
   a+=S.beats.map(b=>`<i class="bt" style="left:${b*pps}px"></i>`).join('');$('L-a').innerHTML=a;
   if(music&&music.peaks)$('L-a').querySelectorAll('canvas').forEach(wv=>{const g=wv.getContext('2d'),pk=music.peaks,a0=+wv.dataset.in/music.dur,a1=+wv.dataset.out/music.dur;g.fillStyle='#bff5df';for(let i=0;i<wv.width;i++){const v=pk[Math.floor((a0+(a1-a0)*i/wv.width)*pk.length)]||0;g.fillRect(i,16-v*15,1,v*30)}});
   renderInsp()}
@@ -677,6 +677,17 @@ function zoomPop(show){const z=$('zpop');if(show===undefined)show=z.hidden;if(!s
   z.querySelectorAll('[data-zp]').forEach(b=>b.onclick=()=>{layout();let c=sel&&sel.k==='c'?S.clips.find(x=>x.id===sel.id):null;if(!c||T<c._s||T>=c._s+clipLen(c))c=clipAt(T)[0];
     if(!c){$('zq-n').textContent='Move the playhead over a clip on the timeline first.';return}c.zt=b.dataset.zp;c.za=zA;c.zd=zD;sel={k:'c',id:c.id};addZoom(c);zoomPop(false);document.querySelector('[data-t=p-insp]')?.click();renderInsp()})}
 document.addEventListener('pointerdown',e=>{const z=$('zpop');if(z&&!z.hidden&&!z.contains(e.target)&&!e.target.closest('#zbtn'))z.hidden=true},true);
+// ---------- drag keyframes on the timeline ----------
+const kOwner=d=>{const b=d.closest('.blk');if(!b)return null;const id=+b.dataset.id,k=b.dataset.k;return k==='c'?S.clips.find(c=>c.id===id):k==='t'?S.texts.find(x=>x.id===id):k==='f'?S.fx.find(f=>f.id===id):null};
+const kLen=o=>o.d!==undefined&&o.s!==undefined?o.d:clipLen(o),kStart=o=>o.d!==undefined&&o.s!==undefined?o.s:o._s;
+$('lanes').addEventListener('pointerdown',e=>{const d=e.target.closest('.kfd');if(!d||e.button!==0)return;e.stopPropagation();e.preventDefault();layout();
+  const mi=d.dataset.mi;let o=null,k;if(mi!==undefined){k=(S.mus.vk||[])[+mi]}else{o=kOwner(d);if(!o)return;k=(o.kf||[])[+d.dataset.ki]}if(!k)return;
+  snap();const x0=e.clientX,t0=k.t,blk=d.closest('.blk');sel=o?{k:d.closest('.blk').dataset.k,id:o.id}:{k:'m',id:+blk.dataset.id};d.classList.add('drag');let moved=false;
+  const mv=ev=>{let t=t0+(ev.clientX-x0)/pps;if(o){t=clamp(t,0,kLen(o));if(!ev.shiftKey)t=clamp(snapT(kStart(o)+t,null)-kStart(o),0,kLen(o));if(o.kf.some(q=>q!==k&&Math.abs(q.t-t)<.01))return}else{t=Math.max(0,t);if(!ev.shiftKey)t=Math.max(0,snapT(t,null))}
+    k.t=+t.toFixed(3);moved=true;d.style.left=((o?k.t:k.t-parseFloat(blk.style.left)/pps)*pps)+'px'};
+  const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);d.classList.remove('drag');if(o)o.kf.sort((a,b)=>a.t-b.t);else S.mus.vk.sort((a,b)=>a.t-b.t);T=(o?kStart(o):0)+k.t;renderTL();renderInsp()};
+  addEventListener('pointermove',mv);addEventListener('pointerup',up)},true);
+$('lanes').addEventListener('dblclick',e=>{const d=e.target.closest('.kfd');if(!d)return;e.stopPropagation();snap();const mi=d.dataset.mi;if(mi!==undefined)S.mus.vk.splice(+mi,1);else{const o=kOwner(d);if(o)o.kf.splice(+d.dataset.ki,1)}renderTL();renderInsp()},true);
 // ---------- inspector ----------
 const rowR=(id,label,min,max,step,val,unit='')=>`<div class="row"><label for="${id}">${label}</label><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}"><output>${(+val).toFixed(step<1?2:0)}${unit}</output></div>`;
 function bindR(id,fn){const i=$(id);if(!i)return;i.onpointerdown=snap;i.oninput=()=>{fn(+i.value);i.nextElementSibling.textContent=(+i.value).toFixed(+i.step<1?2:0);renderTLsoft()}}
