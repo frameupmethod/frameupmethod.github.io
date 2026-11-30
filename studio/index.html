@@ -568,7 +568,7 @@ function drawClip(c,f,o,W,H,q){const m=M(c.m),el=m.el,ok=m.type==='image'?el.com
   const u=clamp(T-c._s,0,clipLen(c)),cc=ccOff?CC0():Object.assign(CC0(),S.cc,c.cc||{}),csc=kfVal(c,'sc',u),zk=c.zp?1-csc/(baseOf(c,'sc')||1):0,sc=csc*AJ.sc,x=kfVal(c,'x',u)+AJ.x+(c.zp?c.zp.x*zk:0),y=kfVal(c,'y',u)+AJ.y+(c.zp?c.zp.y*zk:0),r=kfVal(c,'r',u)+AJ.r,op=kfVal(c,'op',u);
   if(!ccOff&&c.kf&&c.kf.length)for(const [k] of CC)if(c.kf.some(f=>f['cc_'+k]!==undefined))cc[k]=kfVal(c,'cc_'+k,u);
   if(!ccOff)for(const k in AJ.cc)cc[k]=(cc[k]||0)+AJ.cc[k];
-  const V=p=>kfVal(c,p,u),u0=Math.max(0,u-1/60),mb=c.mb??1,sc0=kfVal(c,'sc',u0),zbK=Math.min(3,Math.abs(Math.log(sc/Math.max(1e-3,sc0)))*60*.2*mb),dbx=(x-kfVal(c,'x',u0))*mb*.8,dby=-(y-kfVal(c,'y',u0))*mb*.8;
+  const V=p=>kfVal(c,p,u),u0=Math.max(0,u-1/60),mb=c.mb??1,sc0=kfVal(c,'sc',u0),zbK=Math.min(3,Math.abs(Math.log(csc/Math.max(1e-3,sc0)))*60*.2*mb),zk0=c.zp?1-sc0/(baseOf(c,'sc')||1):0,dbx=(x-AJ.x-kfVal(c,'x',u0)-(c.zp?c.zp.x*zk0:0))*mb*.8,dby=-(y-AJ.y-kfVal(c,'y',u0)-(c.zp?c.zp.y*zk0:0))*mb*.8;
   const shk=V('shk')+AJ.shk,sx=shk?shk*.03*Math.sin(T*61)+shk*.02*Math.sin(T*23):0,sy=shk?shk*.03*Math.cos(T*53):0;
   gl.viewport(0,0,W,H);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.bindTexture(gl.TEXTURE_2D,tex);
   let src=el;if(m.type==='video'){const k=Math.min(1,Math.max(W,H)*Math.min(3,Math.max(1,sc*f.sc))/Math.max(m.w||1,m.h||1)),w=Math.max(2,Math.round((m.w||2)*k)),h=Math.max(2,Math.round((m.h||2)*k));if(fcv.width!==w||fcv.height!==h){fcv.width=w;fcv.height=h}fcx.drawImage(el,0,0,w,h);src=fcv}
