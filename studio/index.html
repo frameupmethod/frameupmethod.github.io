@@ -116,7 +116,7 @@ a.dl{display:block;text-align:center;text-decoration:none;margin-top:8px}
 </head>
 <body>
 <header>
-  <img class="logo" src="logo.svg" alt="FrameUp"><h1>Frame<b>Up</b> Studio <small>3.8</small></h1>
+  <img class="logo" src="logo.svg" alt="FrameUp"><h1>Frame<b>Up</b> Studio <small>3.9</small></h1>
   <span class="sp"></span>
   <select id="aspect" style="width:auto"><option value="1080x1080">1:1 · 1080×1080</option><option value="1080x1920">9:16 · 1080×1920</option><option value="1080x1350">4:5 · 1080×1350</option><option value="1920x1080">16:9 · 1920×1080</option></select>
   <button class="btn ic" id="undo" title="Undo (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button class="btn ic" id="redo" title="Redo (Ctrl+Y)"><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
@@ -145,7 +145,7 @@ a.dl{display:block;text-align:center;text-decoration:none;margin-top:8px}
     <div class="stage" id="stage"><canvas id="out" width="1080" height="1080"></canvas><div class="zpm" id="zpm" hidden></div><div class="zpop" id="zpop" hidden></div><div class="empty" id="empty"><strong>Import your clips</strong>Drop videos, photos and a song anywhere</div></div>
     <div class="vbar"><button class="btn ic" id="tostart" title="Go to start (Home)"><svg viewBox="0 0 24 24"><path d="M6 5v14M19 5 9 12l10 7z"/></svg></button><button class="playb" id="play" title="Play (Space)">▶</button>
 <button class="btn" id="split" title="Split clip at playhead (S)"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg><span class="lbt">Split</span></button><button class="btn" id="trl" title="Cut away everything before the playhead (Q)">⟦ Trim</button><button class="btn" id="trr" title="Cut away everything after the playhead (W)">Trim ⟧</button><button class="btn zbtn" id="zbtn" title="Add an AE zoom at the playhead (Z)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4M11 8v6M8 11h6"/></svg><span class="lbt">Zoom</span></button><button class="btn" id="kfbtn" title="Keyframe the selected clip (K)"><svg viewBox="0 0 24 24"><path d="m12 3 9 9-9 9-9-9z"/></svg><span class="lbt">Keyframe</span></button><button class="btn" id="delbtn" title="Delete the selected clip / effect / text (Delete)"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span class="lbt">Delete</span></button>
-<select id="pq" title="Preview quality (export is always full quality)" style="width:auto"><option value="1">Full preview</option><option value="0.5">Fast preview</option></select><span class="time" id="time">0:00.00 / 0:00.00</span></div>
+<select id="pq" title="Preview quality (export is always full quality)" style="width:auto"><option value="a">Auto preview</option><option value="1">Full preview</option><option value="0.5">Fast preview</option></select><span class="time" id="time">0:00.00 / 0:00.00</span></div>
   </div>
   <div class="panel">
     <div class="tabs" data-g="R"><button class="on" data-t="p-insp">Edit</button><button data-t="p-cc">Color</button><button data-t="p-beat">Beats</button><button data-t="p-out">Export</button></div>
@@ -477,14 +477,14 @@ function thumb(el,w,h){const c=document.createElement('canvas');c.width=160;c.he
 const kind=f=>{const t=f.type||'',e=(f.name.split('.').pop()||'').toLowerCase();if(t.startsWith('audio')||['mp3','wav','m4a','aac','ogg','flac','opus'].includes(e))return'audio';
   if(t.startsWith('image')&&!/heic|heif/.test(t+e))return'image';if(t.startsWith('video')||['mp4','mov','mkv','webm','avi','hevc','m4v','3gp','ts','mts'].includes(e))return'video';return null};
 async function loadVideo(file){const url=URL.createObjectURL(file),el=document.createElement('video');el.src=url;el.playsInline=true;el.preload='auto';el.crossOrigin='anonymous';el.muted=false;
-  await new Promise(r=>{el.onloadeddata=r;el.onerror=r;el.onloadedmetadata=()=>{if(!el.videoWidth)setTimeout(r,400)};setTimeout(r,4000)});if(!el.videoWidth)return null;
+  await new Promise(r=>{el.onloadeddata=r;el.onerror=r;el.onloadedmetadata=()=>{if(!el.videoWidth)setTimeout(r,300)};setTimeout(r,2500)});if(!el.videoWidth)return null;
   if(!isFinite(el.duration)){el.currentTime=1e7;await new Promise(r=>{el.ondurationchange=()=>isFinite(el.duration)&&r();setTimeout(r,3000)})}return el}
 function pending(name){const d=document.createElement('div');d.className='mi pend';d.innerHTML=`<div class="pbar"><i></i></div><span></span><em></em>`;d.querySelector('span').textContent=name;$('bin').appendChild(d);
   return{set:(t,p)=>{d.querySelector('em').textContent=t;d.querySelector('i').style.width=(p*100).toFixed(0)+'%'},done:()=>d.remove()}}
 async function prepVideo(f){let el=await loadVideo(f);const name=f.name;
   if(!el){const card=pending(f.name);try{const nf=await convertFile(f,(t,p)=>card.set(t,p));el=await loadVideo(nf)}catch(e){warn(`Couldn't convert “${f.name}”. ${engineMsg(String(e.message))||''}`)}card.done();if(!el)return null}
   const m={id:uid++,type:'video',name,el,file:f,dur:isFinite(el.duration)?el.duration:3,w:el.videoWidth,h:el.videoHeight};
-  el.currentTime=Math.min(.5,m.dur/2);await new Promise(r=>{el.onseeked=r;setTimeout(r,800)});m.th=thumb(el,m.w,m.h);route(el);guard(m);return m}
+  el.currentTime=Math.min(.3,m.dur/2);await new Promise(r=>{el.onseeked=r;setTimeout(r,500)});m.th=thumb(el,m.w,m.h);route(el);guard(m);return m}
 // a clip the browser fails to decode (error 3/4) is reloaded once, then re-encoded to plain H.264 in the background
 function guard(m){m.el.addEventListener('error',()=>fixClip(m))}
 async function fixClip(m){if(m.fixing)return;m.fixing=true;m.errs=(m.errs||0)+1;const t=m.el.currentTime||0;
@@ -502,7 +502,7 @@ async function importFiles(list){audioCtx();$('empty').hidden=true;const tasks=[
     if(k==='audio'){const el=new Audio();el.src=URL.createObjectURL(f);el.preload='auto';await new Promise(r=>{el.onloadedmetadata=r;el.onerror=r});if(!el.duration){warn(`Can't read the song “${f.name}”.`);continue}route(el);
       if(music)music.el.pause();music={el,url:el.src,name:f.name,dur:el.duration||0,file:f,peaks:null};snap();S.mus={off:0,vol:1,segs:[{id:uid++,s:0,in:0,out:el.duration||0}],vk:[]};S.clips.forEach(c=>c.vol=0);S.beats=[];renderMusic();computePeaks(f);renderTL();continue}
     tasks.push(k==='image'?prepImage(f):prepVideo(f))}   // all videos load / convert at the same time
-  for(const t of tasks){const m=await t;if(m){media.push(m);renderBin()}}
+  await Promise.all(tasks.map(t=>t.then(m=>{if(m){media.push(m);renderBin()}}).catch(()=>{})));
   renderBin();renderTL()}
 const engineMsg=m=>/NET/.test(m)?'The converter needs internet the first time (about 32 MB).':/ENGINE_TIMEOUT|LOADFAIL/.test(m)?'The converter did not start. Restart the app and try again.':'';
 function warn(t){const n=document.createElement('p');n.className='note';n.style.color='#ffb38f';n.textContent='⚠ '+t;$('p-media').insertBefore(n,$('bin'));setTimeout(()=>n.remove(),12000)}
@@ -564,14 +564,14 @@ function adjState(t){const a={sc:1,x:0,y:0,r:0,blr:0,br:0,sat2:0,glw:0,rgbk:0,sh
   for(const f of S.fx){if(f.t!=='adjust'||t<f.s||t>=f.s+f.d)continue;const u=t-f.s,v=p=>kfVal(f,p,u),st=v('op');
     a.sc*=1+(v('sc')-1)*st;a.x+=v('x')*st;a.y+=v('y')*st;a.r+=v('r')*st;for(const k of ['blr','br','sat2','glw','rgbk','shk'])a[k]+=v(k)*st;
     for(const [k] of CC){const hk=(f.kf||[]).some(q=>q['cc_'+k]!==undefined),vv=hk?kfVal(f,'cc_'+k,u):(f.cc||{})[k]||0;if(vv)a.cc[k]=(a.cc[k]||0)+vv*st}}return a}
-function drawClip(c,f,o,W,H,q){const m=M(c.m),el=m.el,ok=m.type==='image'?el.complete:el.readyState>=2;if(!ok)return;
+function drawClip(c,f,o,W,H,q){const m=M(c.m),el=m.el,ok=m.type==='image'?el.complete:el.readyState>=2;if(!ok||el.seeking)waitF=true;if(!ok)return;
   const u=clamp(T-c._s,0,clipLen(c)),cc=ccOff?CC0():Object.assign(CC0(),S.cc,c.cc||{}),csc=kfVal(c,'sc',u),zk=c.zp?1-csc/(baseOf(c,'sc')||1):0,sc=csc*AJ.sc,x=kfVal(c,'x',u)+AJ.x+(c.zp?c.zp.x*zk:0),y=kfVal(c,'y',u)+AJ.y+(c.zp?c.zp.y*zk:0),r=kfVal(c,'r',u)+AJ.r,op=kfVal(c,'op',u);
   if(!ccOff&&c.kf&&c.kf.length)for(const [k] of CC)if(c.kf.some(f=>f['cc_'+k]!==undefined))cc[k]=kfVal(c,'cc_'+k,u);
   if(!ccOff)for(const k in AJ.cc)cc[k]=(cc[k]||0)+AJ.cc[k];
   const V=p=>kfVal(c,p,u),u0=Math.max(0,u-1/60),mb=c.mb??1,sc0=kfVal(c,'sc',u0),zbK=Math.min(3,Math.abs(Math.log(csc/Math.max(1e-3,sc0)))*60*.2*mb),zk0=c.zp?1-sc0/(baseOf(c,'sc')||1):0,dbx=(x-AJ.x-kfVal(c,'x',u0)-(c.zp?c.zp.x*zk0:0))*mb*.8,dby=-(y-AJ.y-kfVal(c,'y',u0)-(c.zp?c.zp.y*zk0:0))*mb*.8;
   const shk=V('shk')+AJ.shk,sx=shk?shk*.03*Math.sin(T*61)+shk*.02*Math.sin(T*23):0,sy=shk?shk*.03*Math.cos(T*53):0;
   gl.viewport(0,0,W,H);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.bindTexture(gl.TEXTURE_2D,tex);
-  let src=el;if(m.type==='video'){const k=Math.min(1,Math.max(W,H)*Math.min(3,Math.max(1,sc*f.sc))/Math.max(m.w||1,m.h||1)),w=Math.max(2,Math.round((m.w||2)*k)),h=Math.max(2,Math.round((m.h||2)*k));if(fcv.width!==w||fcv.height!==h){fcv.width=w;fcv.height=h}fcx.drawImage(el,0,0,w,h);src=fcv}
+  let src=el;if(m.type==='video'){const k=Math.min(1,Math.max(W,H)*Math.min(1.5,Math.max(1,sc*f.sc))/Math.max(m.w||1,m.h||1)),w=Math.max(2,Math.round((m.w||2)*k)),h=Math.max(2,Math.round((m.h||2)*k));if(fcv.width!==w||fcv.height!==h){fcv.width=w;fcv.height=h}fcx.drawImage(el,0,0,w,h);src=fcv}
   const pk=f.post?Math.floor(T*Math.max(4,14-6*f.post)):null;if(!(pk!==null&&texOwner===el&&el._pk===pk&&!o.clip&&!o.a)){try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,src)}catch(e){}texOwner=el;el._pk=pk}
   const set={sc:sc*f.sc*(o.sc||1),rot:r*Math.PI/180+f.rot+(o.rot||0),rgb:f.rgb+cc.ca*.005+(V('rgbk')+AJ.rgbk)*.012,zb:f.zb+(o.zb||0)+zbK,fl:f.fl+(o.fl||0),bk:f.bk,gw:f.gw+cc.blm*.7+(cc.glo||0)+V('glw')+AJ.glw,px:f.px*q,inv:f.inv,mir:f.mir,bwh:f.bwh,scn:f.scn,lb:f.lb,lk:f.lk,gb:f.gb+(o.gb||0)+V('blr')+AJ.blr,al:1,exp_:cc.exp+f.ex+V('br')+AJ.br,
     hl:cc.hl,sd:cc.sd,wh:cc.wh,bl:cc.bl,gm:cc.gm,vb:cc.vb,hu:cc.hu,hu2:f.hu,sep:f.sep,shh:cc.shh,sha:cc.sha,hih:cc.hih,hia:cc.hia,cl:cc.cl,con:cc.con,sat:cc.sat+V('sat2')+AJ.sat2+(f.sat||0),tmp:cc.tmp,tnt:cc.tnt,fade:cc.fade,vig:cc.vig+(f.vig||0),grn:cc.grn,shp:cc.shp,dh:cc.dh,hal:cc.hal,tm:T%10};
@@ -581,7 +581,7 @@ function drawClip(c,f,o,W,H,q){const m=M(c.m),el=m.el,ok=m.type==='image'?el.com
   gl.uniform1fv(U.bs,CC_KEYS('s').map(k=>cc[k]||0));gl.uniform1fv(U.bls,CC_KEYS('l').map(k=>cc[k]||0));gl.uniform1fv(U.bcn,[0,.08,.16,.33,.5,.62,.8]);
   for(const k of ['wv','tb','ld','tw','kl'])gl.uniform1f(U[k],f[k]||0);for(const k in set)gl.uniform1f(U[k],set[k]);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
   ctx.save();if(o.clip){ctx.beginPath();o.clip(ctx,W,H);ctx.clip()}ctx.globalAlpha=clamp(op*(o.a??1),0,1);ctx.drawImage(glc,0,0);ctx.restore()}
-function render(){const [W0,H0]=$('aspect').value.split('x').map(Number),q=exporting?1:+($('pq')?.value||1),W=Math.round(W0*q),H=Math.round(H0*q);if(out.width!==W||out.height!==H){out.width=W;out.height=H}
+function render(){const [W0,H0]=$('aspect').value.split('x').map(Number),pqv=$('pq')?.value||'a',q=exporting?1:pqv==='a'?(playing?.5:1):+pqv,W=Math.round(W0*q),H=Math.round(H0*q);if(out.width!==W||out.height!==H){out.width=W;out.height=H}
   if(glc.width!==W||glc.height!==H){glc.width=W;glc.height=H}
   const [c]=clipAt(T),f=fxState(T),tr=blendTr(T);AJ=adjState(T);
   const rdy=k=>{const m=M(k.m);return m.type==='image'?m.el.complete:m.el.readyState>=2};if(!exporting&&((tr&&!(rdy(tr.a)&&rdy(tr.b)))||(!tr&&c&&!rdy(c)))){const k=c||tr.a,el=M(k.m).el;if(!el._nr)el._nr=performance.now();if(performance.now()-el._nr<2500)return;ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(0,H-34*q-8,W,34*q+8);ctx.fillStyle='#ff9a3c';ctx.font=`600 ${Math.round(22*q)}px Poppins,sans-serif`;ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(`Loading frame… (${esc(M(k.m).name)} · state ${el.readyState}${el.error?' · error '+el.error.code:''})`,14,H-17*q-4);return}   // keep the last frame while the video wakes up
@@ -596,9 +596,10 @@ function render(){const [W0,H0]=$('aspect').value.split('x').map(Number),q=expor
   else if(c)drawClip(c,f,{},W,H,q);
   for(const x of S.texts)drawText(x,T)}
 let last=performance.now(),dirtyR=true;addEventListener('input',()=>dirtyR=true,true);addEventListener('pointerdown',()=>dirtyR=true,true);
+let pokeT=0,waitF=true;['pointerdown','pointermove','keydown','input','wheel','drop'].forEach(e=>addEventListener(e,()=>{pokeT=performance.now()},true));
 function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;
   if(playing){T+=dt;const L=total();if(T>=L){if(exporting)finishExport();T=L;playing=false;$('play').textContent='▶'}}
-  syncMedia();if(playing||exporting||now-(window._lr||0)>60||dirtyR){window._lr=now;dirtyR=false;render()}$('ph').style.left=T*pps+'px';$('time').textContent=fmt(T)+' / '+fmt(total());
+  syncMedia();const idle=now-(window._lr||0);if(playing||exporting||dirtyR||T!==window._lt||(now-pokeT<450&&idle>33)||idle>(waitF?120:1500)){window._lr=now;window._lt=T;dirtyR=false;waitF=false;render()}$('ph').style.left=T*pps+'px';$('time').textContent=fmt(T)+' / '+fmt(total());
   if(exporting)$('prog').style.width=(T/total()*100)+'%';requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 function setPlay(p){if(!S.clips.length&&!S.texts.length&&!music)return;audioCtx()?.resume();playing=p;if(p&&T>=total()-.02)T=0;$('play').textContent=p?'❚❚':'▶';$('play').classList.toggle('on',p);if(!p){for(const m of media)if(m.type==='video')m.el.pause();if(music)music.el.pause()}}
