@@ -67,6 +67,13 @@ input.hue{background:linear-gradient(90deg,red,#ff0,lime,cyan,blue,#f0f,red)!imp
 .stage{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:10px;position:relative}
 #out{max-width:100%;max-height:100%;background:#000;border-radius:6px;box-shadow:0 0 0 1px #222,0 20px 60px rgba(0,0,0,.6)}
 .vbar{display:flex;align-items:center;gap:8px;padding:6px 10px;border-top:1px solid var(--line);flex:none}
+.zbtn{background:linear-gradient(180deg,#ff7a3c,#ff4d1a)!important;color:#fff!important;border-color:transparent!important}.zbtn svg{stroke:#fff}
+@media(max-width:1250px){.vbar .lbt{display:none}}.vbar .time{white-space:nowrap;}
+.zpm{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border:2px solid #ffcf3d;border-radius:50%;pointer-events:none;box-shadow:0 0 0 2px #0009;z-index:5}.zpm:before,.zpm:after{content:'';position:absolute;background:#ffcf3d;left:50%;top:50%}.zpm:before{width:2px;height:10px;margin:-5px 0 0 -1px}.zpm:after{width:10px;height:2px;margin:-1px 0 0 -5px}
+.zpop{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);width:min(560px,94%);max-height:92%;overflow:auto;background:#141419f2;backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:14px;padding:12px;z-index:20;box-shadow:0 20px 50px #000a}
+.zpop h4{margin:0 0 8px}.zgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}.zgrid .btn{font-size:12px;padding:8px 6px;justify-content:center;text-align:center}.zgrid .btn:hover{border-color:#ff6a2b;color:#fff}
+details.sec{border:1px solid var(--line);border-radius:10px;padding:6px 8px;margin-top:8px}details.sec>summary{cursor:pointer;font-weight:700;font-size:13px;padding:2px 0;list-style:none}details.sec>summary::-webkit-details-marker{display:none}details.sec>summary:before{content:'▸ ';color:var(--dim)}details.sec[open]>summary:before{content:'▾ '}
+.ged canvas{width:100%;height:auto;background:#0b0b0f;border:1px solid var(--line);border-radius:8px;touch-action:none;cursor:crosshair;display:block;margin:6px 0}.gseg,.gpre{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.gseg .on{border-color:#ffcf3d;color:#ffcf3d}
 .vbar .time{font-variant-numeric:tabular-nums;color:var(--dim);margin-left:auto}
 .empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--dim);gap:6px;pointer-events:none;text-align:center}
 .empty strong{color:var(--ink);font-size:18px}.empty[hidden]{display:none}
@@ -109,7 +116,7 @@ a.dl{display:block;text-align:center;text-decoration:none;margin-top:8px}
 </head>
 <body>
 <header>
-  <img class="logo" src="logo.svg" alt="FrameUp"><h1>Frame<b>Up</b> Studio <small>3.6</small></h1>
+  <img class="logo" src="logo.svg" alt="FrameUp"><h1>Frame<b>Up</b> Studio <small>3.7</small></h1>
   <span class="sp"></span>
   <select id="aspect" style="width:auto"><option value="1080x1080">1:1 · 1080×1080</option><option value="1080x1920">9:16 · 1080×1920</option><option value="1080x1350">4:5 · 1080×1350</option><option value="1920x1080">16:9 · 1920×1080</option></select>
   <button class="btn ic" id="undo" title="Undo (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button class="btn ic" id="redo" title="Redo (Ctrl+Y)"><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
@@ -135,9 +142,9 @@ a.dl{display:block;text-align:center;text-decoration:none;margin-top:8px}
     </div>
   </div>
   <div class="view">
-    <div class="stage" id="stage"><canvas id="out" width="1080" height="1080"></canvas><div class="empty" id="empty"><strong>Import your clips</strong>Drop videos, photos and a song anywhere</div></div>
+    <div class="stage" id="stage"><canvas id="out" width="1080" height="1080"></canvas><div class="zpm" id="zpm" hidden></div><div class="zpop" id="zpop" hidden></div><div class="empty" id="empty"><strong>Import your clips</strong>Drop videos, photos and a song anywhere</div></div>
     <div class="vbar"><button class="btn ic" id="tostart" title="Go to start (Home)"><svg viewBox="0 0 24 24"><path d="M6 5v14M19 5 9 12l10 7z"/></svg></button><button class="playb" id="play" title="Play (Space)">▶</button>
-<button class="btn" id="split" title="Split clip at playhead (S)"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg>Split</button><button class="btn" id="trl" title="Cut away everything before the playhead (Q)">⟦ Trim</button><button class="btn" id="trr" title="Cut away everything after the playhead (W)">Trim ⟧</button><button class="btn" id="kfbtn" title="Keyframe the selected clip (K)"><svg viewBox="0 0 24 24"><path d="m12 3 9 9-9 9-9-9z"/></svg>Keyframe</button><button class="btn" id="delbtn" title="Delete the selected clip / effect / text (Delete)"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Delete</button>
+<button class="btn" id="split" title="Split clip at playhead (S)"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg><span class="lbt">Split</span></button><button class="btn" id="trl" title="Cut away everything before the playhead (Q)">⟦ Trim</button><button class="btn" id="trr" title="Cut away everything after the playhead (W)">Trim ⟧</button><button class="btn zbtn" id="zbtn" title="Add an AE zoom at the playhead (Z)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4M11 8v6M8 11h6"/></svg><span class="lbt">Zoom</span></button><button class="btn" id="kfbtn" title="Keyframe the selected clip (K)"><svg viewBox="0 0 24 24"><path d="m12 3 9 9-9 9-9-9z"/></svg><span class="lbt">Keyframe</span></button><button class="btn" id="delbtn" title="Delete the selected clip / effect / text (Delete)"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span class="lbt">Delete</span></button>
 <select id="pq" title="Preview quality (export is always full quality)" style="width:auto"><option value="1">Full preview</option><option value="0.5">Fast preview</option></select><span class="time" id="time">0:00.00 / 0:00.00</span></div>
   </div>
   <div class="panel">
@@ -172,7 +179,7 @@ a.dl{display:block;text-align:center;text-decoration:none;margin-top:8px}
 </div>
 <div class="tl">
   <div class="tlbar">
-    <span class="kbd">Space play · S split · K keyframe · B beat · Del delete · Ctrl+Z undo · drag edges to trim · drag clips to reorder</span>
+    <span class="kbd">Space play · Z zoom · S split · K keyframe · B beat · Del delete · Ctrl+Z undo · drag edges to trim · drag clips to reorder</span>
     <span class="sp" style="flex:1"></span><span class="kbd">Zoom</span><input type="range" id="zoom" min="20" max="400" value="90" style="width:120px">
   </div>
   <div class="tlbody">
@@ -207,7 +214,7 @@ const TR={none:['None',''],flash:['Flash','white hit'],black:['Dip black','fade 
 const BLEND=new Set(['dissolve','blurx','zoomx','flashx','slidel','slider','slideu','slided','wipel','circle','diag','spinx']);
 const TXT={title:['Title','big bold',{text:'YOUR TEXT',size:120,font:'Anton',color:'#ffffff',stroke:8,anim:'pop'}],sub:['Subtitle','clean caption',{text:'Your caption here',size:56,font:'Poppins',color:'#ffffff',stroke:0,anim:'fade',bg:1}],name:['Name tag','edit credit',{text:'@frameupmethod',size:48,font:'Poppins',color:'#ff7a2c',stroke:0,anim:'slide'}],type:['Typewriter','letters appear',{text:'he knew…',size:72,font:'Bebas Neue',color:'#ffffff',stroke:0,anim:'type'}]};
 const ANIMS={none:'None',pop:'Pop',fade:'Fade',slide:'Slide up',type:'Typewriter',shake:'Shake in',zoom:'Zoom out'};
-const EASES={linear:'Linear',ease:'Easy ease',strong:'Strong ease (AE 90%)',velo:'Velocity (slow-fast-slow)',in:'Ease in',out:'Ease out',snap:'Snap (fast out)',back:'Overshoot',elastic:'Elastic (bouncy)',hold:'Hold (jump)'};
+const EASES={ae:'AE easy ease (33%)',ae80:'AE ease 80%',ae100:'AE ease 100% (zoom)',bz:'Custom (graph editor)',linear:'Linear',ease:'Easy ease',strong:'Strong ease (AE 90%)',velo:'Velocity (slow-fast-slow)',in:'Ease in',out:'Ease out',snap:'Snap (fast out)',back:'Overshoot',elastic:'Elastic (bouncy)',hold:'Hold (jump)'};
 const CC=[['exp','Exposure',-1,1,'Light'],['con','Contrast',-1,1,'Light'],['hl','Highlights',-1,1,'Light'],['sd','Shadows',-1,1,'Light'],['wh','Whites',-1,1,'Light'],['bl','Blacks',-1,1,'Light'],['gm','Midtones',-1,1,'Light'],
  ['tmp','Temperature',-1,1,'Color'],['tnt','Tint',-1,1,'Color'],['sat','Saturation',-1,1,'Color'],['vb','Vibrance',-1,1,'Color'],['hu','Hue shift',-1,1,'Color'],
  ['shh','Shadow color',0,1,'Split toning'],['sha','Shadow amount',0,1,'Split toning'],['hih','Highlight color',0,1,'Split toning'],['hia','Highlight amount',0,1,'Split toning'],
@@ -254,7 +261,7 @@ float inside(vec2 q){vec2 w=mp(q);return step(crp.x,w.x)*step(w.x,1.-crp.y)*step
 vec3 hc(float x){return clamp(abs(mod(x*6.+vec3(0,4,2),6.)-3.)-1.,0.,1.);}
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233))+tm)*43758.5453);}
 void main(){vec3 c=vec3(0);
- if(zb>.001||dot(dbv,dbv)>1e-8){for(int i=0;i<14;i++){float f=float(i)/13.;c+=sm(zc+(u-zc)*(1.-zb*f*.12)-dbv*(f-.5));}c/=14.;}
+ if(zb>.001||dot(dbv,dbv)>1e-8){for(int i=0;i<24;i++){float f=float(i)/23.;c+=sm(zc+(u-zc)*(1.-zb*f*.12)-dbv*(f-.5));}c/=24.;}
  else if(gb>.001){for(int i=0;i<12;i++){float a=float(i)*.5236;c+=sm(u+vec2(cos(a),sin(a))*gb*.012)+sm(u+vec2(cos(a),sin(a))*gb*.006);}c/=24.;}
  else c=sm(u);
  if(shp>0.){vec2 q=1./os;vec3 b=(sm(u+vec2(q.x,0))+sm(u-vec2(q.x,0))+sm(u+vec2(0,q.y))+sm(u-vec2(0,q.y)))*.25;c+=(c-b)*shp*1.5;}
@@ -285,20 +292,22 @@ const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);
 [[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]].forEach(([k,v])=>gl.texParameteri(gl.TEXTURE_2D,k,v));
 const U={};['vs','os','off','sc','rot','rgb','zb','fl','bk','gw','al','exp_','con','sat','tmp','tnt','fade','vig','grn','shp','tm','px','inv','mir','bwh','scn','lb','lk','gb','zc','hl','sd','wh','bl','gm','vb','hu','shh','sha','hih','hia','cl','mc','ms','crp','mk','mf','mi','mr','dh','hal','hu2','sep','bs','bls','bcn','dbv','wv','tb','ld','tw','kl'].forEach(n=>U[n]=gl.getUniformLocation(pr,n));
 // ---------- easing / keyframes ----------
-const EZ={linear:p=>p,ease:p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2,in:p=>p*p*p,out:p=>1-Math.pow(1-p,3),back:p=>{const c=1.70158,c3=c+1;return 1+c3*Math.pow(p-1,3)+c*Math.pow(p-1,2)},
+function bez(x1,y1,x2,y2){return p=>{if(p<=0)return 0;if(p>=1)return 1;let lo=0,hi=1,t=p;for(let i=0;i<22;i++){t=(lo+hi)/2;const x=3*(1-t)*(1-t)*t*x1+3*(1-t)*t*t*x2+t*t*t;if(x<p)lo=t;else hi=t}return 3*(1-t)*(1-t)*t*y1+3*(1-t)*t*t*y2+t*t*t}}
+const EZ={ae:bez(.33,0,.67,1),ae80:bez(.8,0,.2,1),ae100:bez(1,0,0,1),linear:p=>p,ease:p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2,in:p=>p*p*p,out:p=>1-Math.pow(1-p,3),back:p=>{const c=1.70158,c3=c+1;return 1+c3*Math.pow(p-1,3)+c*Math.pow(p-1,2)},
  strong:p=>p<.5?16*p**5:1-Math.pow(-2*p+2,5)/2,velo:p=>p<=0?0:p>=1?1:p<.5?Math.pow(2,20*p-10)/2:(2-Math.pow(2,-20*p+10))/2,snap:p=>p>=1?1:1-Math.pow(2,-10*p),hold:p=>p<1?0:1,elastic:p=>p<=0?0:p>=1?1:Math.pow(2,-10*p)*Math.sin((p*10-.75)*2*Math.PI/3)+1};
 const PROPS=[['sc','Scale',.2,4,.01,1],['x','Position X',-1,1,.005,0],['y','Position Y',-1,1,.005,0],['r','Rotation',-180,180,1,0],['op','Opacity',0,1,.01,1]];
 const EPROPS=[['blr','Blur',0,3,.05,0],['br','Brightness',-1,1,.01,0],['sat2','Saturation',-1,1,.01,0],['glw','Glow',0,1.5,.01,0],['rgbk','RGB split',0,1,.01,0],['shk','Shake',0,1,.01,0]];
 const CPROPS=[['cl','Crop left',0,.45,.01,0],['cr','Crop right',0,.45,.01,0],['ct','Crop top',0,.45,.01,0],['cb','Crop bottom',0,.45,.01,0]];
 const MPROPS=[['mx','Mask X',-.6,.6,.01,0],['my','Mask Y',-.6,.6,.01,0],['mw','Mask width',.05,2,.01,.6],['mh','Mask height',.05,2,.01,.6],['mr','Mask rotation',-180,180,1,0],['mf','Mask feather',0,.6,.01,.05]];
 const TPROPS=[['tx','Position X',-1,1,.01,0],['ty','Position Y',-1,1,.01,0],['tsz','Size',16,300,1,96],['tsc','Scale',.1,4,.01,1],['trot','Rotation',-180,180,1,0],['top','Opacity',0,1,.01,1]];
-const ALLP=[...PROPS,...EPROPS,...CPROPS,...MPROPS,...TPROPS],PDEF=Object.fromEntries(ALLP.map(p=>[p[0],p[5]]));
+const GL=[...PROPS,...EPROPS,...CPROPS,...MPROPS];const ALLP=[...PROPS,...EPROPS,...CPROPS,...MPROPS,...TPROPS],PDEF=Object.fromEntries(ALLP.map(p=>[p[0],p[5]]));
 const LEG={mx:['mask','x'],my:['mask','y'],mw:['mask','w'],mh:['mask','h'],mr:['mask','r'],mf:['mask','f'],cl:['crop','l'],cr:['crop','r'],ct:['crop','t'],cb:['crop','b']};
 const TLEG={tx:'x',ty:'y',tsz:'size'};
 const baseOf=(c,p)=>(c.base||{})[p]??(p==='fi'?c.i:undefined)??(TLEG[p]?c[TLEG[p]]:undefined)??(p.startsWith('cc_')?(c.cc||{})[p.slice(3)]??0:undefined)??(LEG[p]&&c[LEG[p][0]]?.[LEG[p][1]])??PDEF[p];
 function kfVal(c,prop,u){const ks=(c.kf||[]).filter(k=>k[prop]!==undefined).sort((a,b)=>a.t-b.t);
   if(!ks.length)return baseOf(c,prop);if(u<=ks[0].t)return ks[0][prop];const L=ks[ks.length-1];if(u>=L.t)return L[prop];
-  for(let i=0;i<ks.length-1;i++){const a=ks[i],b=ks[i+1];if(u>=a.t&&u<=b.t){const p=(u-a.t)/Math.max(1e-6,b.t-a.t);return a[prop]+(b[prop]-a[prop])*(EZ[a.e||'ease'])(p)}}return L[prop]}
+  for(let i=0;i<ks.length-1;i++){const a=ks[i],b=ks[i+1];if(u>=a.t&&u<=b.t){const p=(u-a.t)/Math.max(1e-6,b.t-a.t);return a[prop]+(b[prop]-a[prop])*ezOf(a)(p)}}return L[prop]}
+const ezOf=a=>a.e==='bz'&&a.bz?bez(...a.bz):(EZ[a.e||'ease']||EZ.ease);
 // ---------- per-frame effect state ----------
 const eo=p=>1-Math.pow(1-p,3),eio=EZ.ease;
 const q5=p=>p<.5?16*p**5:1-Math.pow(-2*p+2,5)/2,xo=p=>p>=1?1:1-Math.pow(2,-10*p),xio=p=>p<=0?0:p>=1?1:p<.5?Math.pow(2,20*p-10)/2:(2-Math.pow(2,-20*p+10))/2;
@@ -556,13 +565,13 @@ function adjState(t){const a={sc:1,x:0,y:0,r:0,blr:0,br:0,sat2:0,glw:0,rgbk:0,sh
     a.sc*=1+(v('sc')-1)*st;a.x+=v('x')*st;a.y+=v('y')*st;a.r+=v('r')*st;for(const k of ['blr','br','sat2','glw','rgbk','shk'])a[k]+=v(k)*st;
     for(const [k] of CC){const hk=(f.kf||[]).some(q=>q['cc_'+k]!==undefined),vv=hk?kfVal(f,'cc_'+k,u):(f.cc||{})[k]||0;if(vv)a.cc[k]=(a.cc[k]||0)+vv*st}}return a}
 function drawClip(c,f,o,W,H,q){const m=M(c.m),el=m.el,ok=m.type==='image'?el.complete:el.readyState>=2;if(!ok)return;
-  const u=clamp(T-c._s,0,clipLen(c)),cc=ccOff?CC0():Object.assign(CC0(),S.cc,c.cc||{}),sc=kfVal(c,'sc',u)*AJ.sc,x=kfVal(c,'x',u)+AJ.x,y=kfVal(c,'y',u)+AJ.y,r=kfVal(c,'r',u)+AJ.r,op=kfVal(c,'op',u);
+  const u=clamp(T-c._s,0,clipLen(c)),cc=ccOff?CC0():Object.assign(CC0(),S.cc,c.cc||{}),csc=kfVal(c,'sc',u),zk=c.zp?1-csc/(baseOf(c,'sc')||1):0,sc=csc*AJ.sc,x=kfVal(c,'x',u)+AJ.x+(c.zp?c.zp.x*zk:0),y=kfVal(c,'y',u)+AJ.y+(c.zp?c.zp.y*zk:0),r=kfVal(c,'r',u)+AJ.r,op=kfVal(c,'op',u);
   if(!ccOff&&c.kf&&c.kf.length)for(const [k] of CC)if(c.kf.some(f=>f['cc_'+k]!==undefined))cc[k]=kfVal(c,'cc_'+k,u);
   if(!ccOff)for(const k in AJ.cc)cc[k]=(cc[k]||0)+AJ.cc[k];
   const V=p=>kfVal(c,p,u),u0=Math.max(0,u-1/60),mb=c.mb??1,sc0=kfVal(c,'sc',u0),zbK=Math.min(3,Math.abs(Math.log(sc/Math.max(1e-3,sc0)))*60*.2*mb),dbx=(x-kfVal(c,'x',u0))*mb*.8,dby=-(y-kfVal(c,'y',u0))*mb*.8;
   const shk=V('shk')+AJ.shk,sx=shk?shk*.03*Math.sin(T*61)+shk*.02*Math.sin(T*23):0,sy=shk?shk*.03*Math.cos(T*53):0;
   gl.viewport(0,0,W,H);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.bindTexture(gl.TEXTURE_2D,tex);
-  let src=el;if(m.type==='video'){const k=Math.min(1,Math.max(W,H)/Math.max(m.w||1,m.h||1)),w=Math.max(2,Math.round((m.w||2)*k)),h=Math.max(2,Math.round((m.h||2)*k));if(fcv.width!==w||fcv.height!==h){fcv.width=w;fcv.height=h}fcx.drawImage(el,0,0,w,h);src=fcv}
+  let src=el;if(m.type==='video'){const k=Math.min(1,Math.max(W,H)*Math.min(3,Math.max(1,sc*f.sc))/Math.max(m.w||1,m.h||1)),w=Math.max(2,Math.round((m.w||2)*k)),h=Math.max(2,Math.round((m.h||2)*k));if(fcv.width!==w||fcv.height!==h){fcv.width=w;fcv.height=h}fcx.drawImage(el,0,0,w,h);src=fcv}
   const pk=f.post?Math.floor(T*Math.max(4,14-6*f.post)):null;if(!(pk!==null&&texOwner===el&&el._pk===pk&&!o.clip&&!o.a)){try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,src)}catch(e){}texOwner=el;el._pk=pk}
   const set={sc:sc*f.sc*(o.sc||1),rot:r*Math.PI/180+f.rot+(o.rot||0),rgb:f.rgb+cc.ca*.005+(V('rgbk')+AJ.rgbk)*.012,zb:f.zb+(o.zb||0)+zbK,fl:f.fl+(o.fl||0),bk:f.bk,gw:f.gw+cc.blm*.7+(cc.glo||0)+V('glw')+AJ.glw,px:f.px*q,inv:f.inv,mir:f.mir,bwh:f.bwh,scn:f.scn,lb:f.lb,lk:f.lk,gb:f.gb+(o.gb||0)+V('blr')+AJ.blr,al:1,exp_:cc.exp+f.ex+V('br')+AJ.br,
     hl:cc.hl,sd:cc.sd,wh:cc.wh,bl:cc.bl,gm:cc.gm,vb:cc.vb,hu:cc.hu,hu2:f.hu,sep:f.sep,shh:cc.shh,sha:cc.sha,hih:cc.hih,hia:cc.hia,cl:cc.cl,con:cc.con,sat:cc.sat+V('sat2')+AJ.sat2+(f.sat||0),tmp:cc.tmp,tnt:cc.tnt,fade:cc.fade,vig:cc.vig+(f.vig||0),grn:cc.grn,shp:cc.shp,dh:cc.dh,hal:cc.hal,tm:T%10};
@@ -629,37 +638,78 @@ $('lanes').addEventListener('pointermove',e=>{if(!drag)return;if(drag.seek){seek
     else{const ns=Math.max(-(segLen(g))+.3,o.s+dt),d=ns-g.s;g.s=ns;if(segs().length===1){S.beats=S.beats.map(b=>+(b+d).toFixed(3));(S.mus.vk||[]).forEach(k=>k.t+=d)}}}}
   renderTL()});
 $('lanes').addEventListener('pointerup',()=>{if(drag&&!drag.seek&&!drag.moved)undoS.pop();drag=null});
+// ---------- graph editor (AE style) ----------
+let gProp=null,gSeg=0;const OPEN={};
+const SEC=(id,t,body,def)=>`<details class="sec" data-sec="${id}"${(OPEN[id]??def)?' open':''}><summary>${t}</summary>${body}</details>`;
+const BZP={linear:[0,0,1,1],ease:[.42,0,.58,1],ae:[.33,0,.67,1],ae80:[.8,0,.2,1],ae100:[1,0,0,1],strong:[.8,0,.2,1],velo:[.95,0,.05,1],in:[.55,0,1,.45],out:[0,.55,.45,1],snap:[0,.9,.3,1],back:[.34,1.56,.64,1],hold:[1,0,1,0],elastic:[.3,1.6,.6,1]};
+const GPRE=[['Linear',[0,0,1,1]],['Easy ease',[.33,0,.67,1]],['Ease 80%',[.8,0,.2,1]],['AE zoom 100%',[1,0,0,1]],['Fast start',[0,.75,.25,1]],['Slow start',[.75,0,1,.25]],['Overshoot',[.34,1.45,.64,1]]];
+const gKs=(o,p)=>(o.kf||[]).filter(k=>k[p]!==undefined).sort((a,b)=>a.t-b.t);
+const bzOf=k=>k.e==='bz'&&k.bz?k.bz:(BZP[k.e||'ease']||BZP.ae);
+function graphHTML(o,L){const ps=L.filter(([p])=>gKs(o,p).length>1);if(!ps.length)return '<p class="note">The graph appears when a value has 2 or more keyframes. Add a zoom (Z) to try it.</p>';
+  if(!ps.some(([p])=>p===gProp)){gProp=ps[0][0];gSeg=0}const ks=gKs(o,gProp);if(gSeg>ks.length-2)gSeg=0;
+  return `<div class="ged"><select id="g-p">${ps.map(([p,l])=>`<option value="${p}"${p===gProp?' selected':''}>${l}</option>`).join('')}</select>
+  <div class="gseg">${ks.slice(0,-1).map((k,i)=>`<button class="btn sm${i===gSeg?' on':''}" data-gs="${i}">◆${k.t.toFixed(2)} → ◆${ks[i+1].t.toFixed(2)}</button>`).join('')}</div>
+  <canvas id="g-cv" width="520" height="300"></canvas><div class="gpre">${GPRE.map(([n],i)=>`<button class="btn sm" data-gp="${i}">${n}</button>`).join('')}</div>
+  <p class="note">Orange = value, blue = speed (like AE). Drag the yellow handles. Pull them far to the sides for a sharp AE zoom (slow → very fast → slow).</p></div>`}
+function bindGraph(o,L){const cv=$('g-cv');if(!cv)return;const g=cv.getContext('2d'),ks=()=>gKs(o,gProp),X=x=>44+x*456,Y=y=>16+(1.35-y)/1.7*190,ix=px=>(px-44)/456,iy=py=>1.35-(py-16)/190*1.7;
+  const draw=()=>{const a=ks()[gSeg];if(!a)return;const b=bzOf(a),f=bez(...b);g.clearRect(0,0,520,300);g.lineWidth=1;g.strokeStyle='#ffffff12';
+    for(let i=0;i<=4;i++){g.beginPath();g.moveTo(X(i/4),Y(1.35));g.lineTo(X(i/4),Y(-.35));g.stroke()}g.strokeStyle='#ffffff30';[0,1].forEach(v=>{g.beginPath();g.moveTo(X(0),Y(v));g.lineTo(X(1),Y(v));g.stroke()});
+    g.strokeStyle='#ff6a2b';g.lineWidth=3;g.beginPath();for(let i=0;i<=140;i++){const p=i/140;g[i?'lineTo':'moveTo'](X(p),Y(f(p)))}g.stroke();
+    const sp=[];for(let i=0;i<=140;i++){const p=i/140,a1=Math.max(0,p-.004),b1=Math.min(1,p+.004);sp.push(Math.abs((f(b1)-f(a1))/(b1-a1)))}const mx=Math.max(1.2,...sp);
+    g.fillStyle='#ffffff08';g.fillRect(44,220,456,74);g.strokeStyle='#5ad1ff';g.lineWidth=2;g.beginPath();sp.forEach((d,i)=>g[i?'lineTo':'moveTo'](X(i/140),292-d/mx*68));g.stroke();
+    g.fillStyle='#8a8f98';g.font='12px system-ui,sans-serif';g.fillText('value',4,24);g.fillText('speed',4,234);
+    [[0,0,b[0],b[1]],[1,1,b[2],b[3]]].forEach(([x0,y0,x1,y1])=>{g.strokeStyle='#ffcf3d';g.lineWidth=1.5;g.beginPath();g.moveTo(X(x0),Y(y0));g.lineTo(X(x1),Y(y1));g.stroke();g.fillStyle='#ffcf3d';g.beginPath();g.arc(X(x1),Y(y1),8,0,7);g.fill()});
+    g.fillStyle='#fff';[[0,0],[1,1]].forEach(([x,y])=>{g.beginPath();g.moveTo(X(x),Y(y)-8);g.lineTo(X(x)+8,Y(y));g.lineTo(X(x),Y(y)+8);g.lineTo(X(x)-8,Y(y));g.fill()})};
+  draw();let dh=-1;const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*520/r.width,(e.clientY-r.top)*300/r.height]};
+  cv.onpointerdown=e=>{const a=ks()[gSeg];if(!a)return;const b=bzOf(a),[px,py]=pos(e),d1=Math.hypot(px-X(b[0]),py-Y(b[1])),d2=Math.hypot(px-X(b[2]),py-Y(b[3]));dh=Math.min(d1,d2)<30?(d1<=d2?0:1):-1;if(dh<0)return;snap();a.bz=[...b];a.e='bz';cv.setPointerCapture(e.pointerId)};
+  cv.onpointermove=e=>{if(dh<0)return;const a=ks()[gSeg],[px,py]=pos(e),x=+clamp(ix(px),0,1).toFixed(3),y=+clamp(iy(py),-.35,1.35).toFixed(3);a.bz[dh*2]=x;a.bz[dh*2+1]=y;draw()};
+  cv.onpointerup=()=>{if(dh>=0)renderTLsoft();dh=-1};
+  $('g-p').onchange=e=>{gProp=e.target.value;gSeg=0;renderInsp()};
+  document.querySelectorAll('[data-gs]').forEach(x=>x.onclick=()=>{gSeg=+x.dataset.gs;const a=ks()[gSeg];if(a)T=(o.d!==undefined&&o.s!==undefined?o.s:o._s)+a.t+.001;renderInsp()});
+  document.querySelectorAll('[data-gp]').forEach(x=>x.onclick=()=>{const a=ks()[gSeg];if(!a)return;snap();a.e='bz';a.bz=[...GPRE[+x.dataset.gp][1]];draw();renderTLsoft()})}
+// ---------- quick zoom ----------
+let zA=1,zD=.6;const zGrid=()=>`<div class="zgrid">${Object.entries(ZP).map(([k,v])=>`<button class="btn" data-zp="${k}">${v[0]}</button>`).join('')}</div>`;
+function updZpm(){const m=$('zpm');if(!m)return;const c=sel&&sel.k==='c'&&S.clips.find(x=>x.id===sel.id);if(!c||c.mask?.t||!(c.kf||[]).some(k=>k.sc!==undefined)){m.hidden=true;return}
+  const r=out.getBoundingClientRect(),st=$('stage').getBoundingClientRect(),zp=c.zp||{x:0,y:0};m.hidden=false;m.style.left=(r.left-st.left+(zp.x+.5)*r.width)+'px';m.style.top=(r.top-st.top+(zp.y+.5)*r.height)+'px'}
+function zoomPop(show){const z=$('zpop');if(show===undefined)show=z.hidden;if(!show){z.hidden=true;return}
+  z.innerHTML=`<h4>🔍 Zoom at the playhead</h4>${zGrid()}${rowR('zq-a','Amount',.1,3,.05,zA)}${rowR('zq-d','Length',.1,3,.05,zD,'s')}<p class="note" id="zq-n">Pick a zoom. Then click the preview to choose where it zooms to. Fine-tune the curve in Edit → Graph editor.</p>`;z.hidden=false;
+  bindR('zq-a',v=>zA=v);bindR('zq-d',v=>zD=v);
+  z.querySelectorAll('[data-zp]').forEach(b=>b.onclick=()=>{layout();let c=sel&&sel.k==='c'?S.clips.find(x=>x.id===sel.id):null;if(!c||T<c._s||T>=c._s+clipLen(c))c=clipAt(T)[0];
+    if(!c){$('zq-n').textContent='Move the playhead over a clip on the timeline first.';return}c.zt=b.dataset.zp;c.za=zA;c.zd=zD;sel={k:'c',id:c.id};addZoom(c);zoomPop(false);document.querySelector('[data-t=p-insp]')?.click();renderInsp()})}
+document.addEventListener('pointerdown',e=>{const z=$('zpop');if(z&&!z.hidden&&!z.contains(e.target)&&!e.target.closest('#zbtn'))z.hidden=true},true);
 // ---------- inspector ----------
 const rowR=(id,label,min,max,step,val,unit='')=>`<div class="row"><label for="${id}">${label}</label><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}"><output>${(+val).toFixed(step<1?2:0)}${unit}</output></div>`;
 function bindR(id,fn){const i=$(id);if(!i)return;i.onpointerdown=snap;i.oninput=()=>{fn(+i.value);i.nextElementSibling.textContent=(+i.value).toFixed(+i.step<1?2:0);renderTLsoft()}}
 let softT=0;function renderTLsoft(){clearTimeout(softT);softT=setTimeout(()=>{const ae=document.activeElement?.id;renderTL();if(ae&&$(ae))$(ae).focus()},250)}
-function renderInsp(){try{if(ccG!=='all')syncCC()}catch(e){}const box=$('p-insp');if(!sel){box.innerHTML='<p class="note">Select a clip, text or effect on the timeline to edit it.</p>';return}
+function renderInsp(){try{if(ccG!=='all')syncCC()}catch(e){}const box=$('p-insp');setTimeout(()=>{box.querySelectorAll('details.sec').forEach(d=>d.ontoggle=()=>{OPEN[d.dataset.sec]=d.open});updZpm()});if(!sel){box.innerHTML='<p class="note">Select a clip, text or effect on the timeline to edit it.</p>';return}
   if(sel.k==='c'){const c=S.clips.find(c=>c.id===sel.id);if(!c){sel=null;return renderInsp()}const m=M(c.m),u=clamp(T-c._s,0,clipLen(c)),kAt=(c.kf||[]).find(k=>Math.abs(k.t-u)<.03);
     box.innerHTML=`<h4>Clip · ${esc(m.name)}</h4><p class="note">${fmt(c.in)} → ${fmt(c.out)} of source · ${fmt(clipLen(c))} on timeline</p>
     ${rowR('c-speed','Speed',.25,4,.05,c.speed,'×')}${m.type==='video'?rowR('c-vol','Volume',0,1.5,.01,c.vol):''}
-    <h4>Transform ${kAt?'· <span style="color:#ffcf3d">◆ keyframe here</span>':''}</h4>
+${SEC('zoom','🔍 Zoom (AE)',`${zGrid()}${rowR('z-a','Amount',.1,3,.05,c.za??1)}${rowR('z-d','Length',.1,3,.05,c.zd??.6,'s')}${rowR('z-x','Zoom point X',-.5,.5,.01,c.zp?.x||0)}${rowR('z-y','Zoom point Y',-.5,.5,.01,c.zp?.y||0)}
+    <p class="note">Click a zoom = it's added at the playhead. Click the preview to move the zoom point (works on zooms you already added too).</p>`,1)}
+    ${SEC('tf','Transform ◆',`    ${kAt?'<p class="note" style="color:#ffcf3d">◆ keyframe here</p>':''}
     ${kRows(PROPS)}${rowR('c-mb','Motion blur',0,3,.05,c.mb??1)}
     ${kAt?`<div class="row" style="grid-template-columns:78px 1fr"><label>Easing out</label><select id="c-ease">${Object.entries(EASES).map(([k,v])=>`<option value="${k}"${(kAt.e||'ease')===k?' selected':''}>${v}</option>`).join('')}</select></div>`:''}
     <div class="kfl">${(c.kf||[]).sort((a,b)=>a.t-b.t).map((k,i)=>`<button class="btn sm" data-kgo="${k.t}">◆ ${k.t.toFixed(2)}s</button>`).join('')}${c.kf&&c.kf.length?'<button class="btn sm" id="c-kclr">Clear keyframes</button>':''}</div>
     <p class="note">Move the playhead, press ◆ (or K), change a value. Each ◆ remembers the look at that moment, like After Effects.</p>
-    <h4>AE zoom on this clip</h4><div class="row" style="grid-template-columns:78px 1fr"><label>Type</label><select id="z-t">${Object.entries(ZP).map(([k,v])=>`<option value="${k}"${(c.zt||'zin')===k?' selected':''}>${v[0]}</option>`).join('')}</select></div>
-    ${rowR('z-a','Amount',.1,3,.05,c.za??1)}${rowR('z-d','Length',.1,3,.05,c.zd??.6,'s')}${rowR('z-x','Zoom point X',-.5,.5,.01,c.zp?.x||0)}${rowR('z-y','Zoom point Y',-.5,.5,.01,c.zp?.y||0)}
-    <button class="btn" id="z-add" style="width:100%">◆ Add zoom at playhead</button><p class="note">Makes real keyframes (scale + position) with AE easing and motion blur. Click the preview to pick the zoom point. Edit them after like any keyframe.</p>
-    <h4>Effects (keyframable)</h4>${kRows(EPROPS)}
-    <h4>Crop</h4>${kRows(CPROPS)}
-    <h4>Mask</h4><div class="row" style="grid-template-columns:78px 1fr"><label>Shape</label><select id="mk-t"><option value="0">None</option><option value="1"${c.mask?.t==1?' selected':''}>Rectangle</option><option value="2"${c.mask?.t==2?' selected':''}>Ellipse / circle</option></select></div>
+`,1)}
+    ${SEC('graph','📈 Graph editor',graphHTML(c,GL),1)}
+    ${SEC('fx','Effects ◆',`    ${kRows(EPROPS)}
+`,0)}${SEC('crop','Crop ◆',`    ${kRows(CPROPS)}
+`,0)}${SEC('mask','Mask',`    <div class="row" style="grid-template-columns:78px 1fr"><label>Shape</label><select id="mk-t"><option value="0">None</option><option value="1"${c.mask?.t==1?' selected':''}>Rectangle</option><option value="2"${c.mask?.t==2?' selected':''}>Ellipse / circle</option></select></div>
     ${c.mask?.t?kRows(MPROPS)
       +`<label class="note" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="mk-i"${c.mask.inv?' checked':''}> Invert (cut the shape out)</label><p class="note">Tip: click on the preview to move the mask.</p>`:''}
-    <h4>Transition to next clip</h4><div class="row" style="grid-template-columns:78px 1fr"><label>Type</label><select id="c-tr">${Object.entries(TR).map(([k,v])=>`<option value="${k}"${c.tr===k?' selected':''}>${v[0]}</option>`).join('')}</select></div>
+`,!!c.mask?.t)}${SEC('tr','Transition to next clip',`    <div class="row" style="grid-template-columns:78px 1fr"><label>Type</label><select id="c-tr">${Object.entries(TR).map(([k,v])=>`<option value="${k}"${c.tr===k?' selected':''}>${v[0]}</option>`).join('')}</select></div>
     ${rowR('c-trd','Length',.1,1.5,.05,c.trd||.4,'s')}
+`,0)}
     <div class="grid2" style="margin-top:8px"><button class="btn" id="c-dup">Duplicate</button><button class="btn" id="c-del">Delete</button></div>`;
     bindR('c-speed',v=>{const len=clipLen(c);c.speed=v;const m2=M(c.m),mx=m2.type==='image'?600:m2.dur;c.out=Math.min(mx,c.in+len*v)});bindR('c-vol',v=>c.vol=v);bindR('c-trd',v=>c.trd=v);
     bindR('c-mb',v=>c.mb=v);
-    bindR('z-a',v=>c.za=v);bindR('z-d',v=>c.zd=v);bindR('z-x',v=>{c.zp=c.zp||{x:0,y:0};c.zp.x=v});bindR('z-y',v=>{c.zp=c.zp||{x:0,y:0};c.zp.y=v});$('z-t').onchange=e=>{c.zt=e.target.value};$('z-add').onclick=()=>addZoom(c);
+    bindR('z-a',v=>c.za=v);bindR('z-d',v=>c.zd=v);bindR('z-x',v=>{c.zp=c.zp||{x:0,y:0};c.zp.x=v;updZpm()});bindR('z-y',v=>{c.zp=c.zp||{x:0,y:0};c.zp.y=v;updZpm()});box.querySelectorAll('[data-zp]').forEach(b=>b.onclick=()=>{c.zt=b.dataset.zp;addZoom(c);renderInsp()});
     $('mk-t').onchange=e=>{snap();c.mask=Object.assign({w:.6,h:.6,x:0,y:0,r:0,f:.05,inv:0},c.mask||{},{t:+e.target.value});renderInsp()};
     if(c.mask?.t){$('mk-i').onchange=e=>{snap();c.mask.inv=e.target.checked?1:0}}
     ALLP.forEach(([p])=>{const i=$('c-'+p);if(!i)return;i.onpointerdown=snap;i.oninput=()=>{const v=+i.value;i.nextElementSibling.textContent=v.toFixed(+i.step<1?2:0);setProp(c,p,v)}});
-    box.querySelectorAll('[data-kp]').forEach(b=>b.onclick=()=>{snap();toggleKf(c,b.dataset.kp);renderTL()});
+    box.querySelectorAll('[data-kp]').forEach(b=>b.onclick=()=>{snap();toggleKf(c,b.dataset.kp);renderTL()});bindGraph(c,GL);
     if($('c-ease'))$('c-ease').onchange=e=>{snap();kAt.e=e.target.value};
     box.querySelectorAll('[data-kgo]').forEach(b=>b.onclick=()=>{T=c._s+ +b.dataset.kgo;renderInsp()});
     if($('c-kclr'))$('c-kclr').onclick=()=>{snap();c.kf=[];renderTL()};
@@ -668,13 +718,13 @@ function renderInsp(){try{if(ccG!=='all')syncCC()}catch(e){}const box=$('p-insp'
     box.innerHTML=`<h4>Text</h4><textarea id="t-text">${esc(x.text)}</textarea>
     <div class="row" style="grid-template-columns:78px 1fr"><label>Font</label><select id="t-font">${['Anton','Bebas Neue','Poppins'].map(f=>`<option${x.font===f?' selected':''}>${f}</option>`).join('')}</select></div>
     <div class="row" style="grid-template-columns:78px 1fr"><label>Color</label><input type="color" id="t-color" value="${x.color}"></div>${rowR('t-stroke','Outline',0,20,1,x.stroke)}
-    <h4>Transform ◆</h4>${kRows(TPROPS,x)}<p class="note">Move the playhead inside the text, press ◆, change, move, ◆ again.</p>
+    <h4>Transform ◆</h4>${kRows(TPROPS,x)}<p class="note">Move the playhead inside the text, press ◆, change, move, ◆ again.</p>${SEC('tgraph','📈 Graph editor',graphHTML(x,TPROPS),1)}
     <div class="row" style="grid-template-columns:78px 1fr"><label>Animation</label><select id="t-anim">${Object.entries(ANIMS).map(([k,v])=>`<option value="${k}"${x.anim===k?' selected':''}>${v}</option>`).join('')}</select></div>
     <div class="row" style="grid-template-columns:78px 1fr"><label>Background</label><select id="t-bg"><option value="0">Off</option><option value="1"${x.bg?' selected':''}>Dark box</option></select></div>
     ${rowR('t-d','Length',.2,20,.1,x.d,'s')}<button class="btn" id="t-del" style="width:100%;margin-top:6px">Delete text</button>`;
     $('t-text').onfocus=snap;$('t-text').oninput=e=>{x.text=e.target.value;renderTLsoft()};$('t-font').onchange=e=>{snap();x.font=e.target.value};$('t-color').onfocus=snap;$('t-color').oninput=e=>x.color=e.target.value;
     $('t-anim').onchange=e=>{snap();x.anim=e.target.value};$('t-bg').onchange=e=>{snap();x.bg=+e.target.value};
-    x.base=x.base||{};x.kf=x.kf||[];TPROPS.forEach(([q])=>{const i=$('c-'+q);if(!i)return;i.onpointerdown=snap;i.oninput=()=>{setProp(x,q,+i.value);i.nextElementSibling.textContent=(+i.value).toFixed(+i.step<1?2:0)}});box.querySelectorAll('[data-kp]').forEach(b=>b.onclick=()=>{snap();toggleKf(x,b.dataset.kp);renderTL()});
+    x.base=x.base||{};x.kf=x.kf||[];TPROPS.forEach(([q])=>{const i=$('c-'+q);if(!i)return;i.onpointerdown=snap;i.oninput=()=>{setProp(x,q,+i.value);i.nextElementSibling.textContent=(+i.value).toFixed(+i.step<1?2:0)}});box.querySelectorAll('[data-kp]').forEach(b=>b.onclick=()=>{snap();toggleKf(x,b.dataset.kp);renderTL()});bindGraph(x,TPROPS);
     bindR('t-stroke',v=>x.stroke=v);bindR('t-d',v=>x.d=v);$('t-del').onclick=delSel;return}
   if(sel.k==='f'){const f=S.fx.find(f=>f.id===sel.id);if(!f){sel=null;return renderInsp()}
     if(f.t==='adjust'){f.base=f.base||{};f.kf=f.kf||[];f.cc=f.cc||CC0();
@@ -702,7 +752,7 @@ function kRows(L,o){const c=o||S.clips.find(c=>c.id===sel.id),u=uOf(c),kAt=(c.kf
   return L.map(([p,l,a,b,s])=>`<div class="row kf"><label for="c-${p}">${l}</label><input type="range" id="c-${p}" min="${a}" max="${b}" step="${s}" value="${kfVal(c,p,u)}"><output>${(+kfVal(c,p,u)).toFixed(s<1?2:0)}</output><button class="kfb${kAt&&kAt[p]!==undefined?' on':''}" data-kp="${p}" title="Keyframe ${l}">◆</button></div>`).join('')}
 const ZP={zin:['Smooth zoom in'],zout:['Smooth zoom out'],snap:['Snap zoom'],crash:['Crash zoom'],inout:['Zoom in → out'],velo:['Velocity zoom'],twist:['Twist zoom'],pulse:['Beat pulse'],push:['Slow push'],punch:['Punch in (stays)'],elastic:['Elastic zoom'],double:['Double punch'],spin:['Spin 360 zoom'],stairs:['Stair zoom (3 steps)'],whip:['Whip zoom'],outin:['Zoom out → in'],drift:['Drift (zoom + pan)'],bounce:['Bounce back']};
 function addZoom(c){layout();const u0=+clamp(T-c._s,0,clipLen(c)).toFixed(3),d=c.zd??.6,a=c.za??1,s0=kfVal(c,'sc',u0),zp=c.zp||{x:0,y:0},L=clipLen(c);snap();c.kf=c.kf||[];
-  const put=(t,sc,e,extra={})=>{t=+clamp(t,0,L).toFixed(3);c.kf=c.kf.filter(k=>Math.abs(k.t-t)>.02);const s=sc*1;c.kf.push({t,e,sc:s,x:+(zp.x*(1-s/Math.max(.01,s0))*s0/ (s0||1)).toFixed(4),y:+(zp.y*(1-s/Math.max(.01,s0))).toFixed(4),...extra})};
+  c.zp=c.zp||{x:0,y:0};const put=(t,sc,e,extra={})=>{t=+clamp(t,0,L).toFixed(3);e=({strong:'ae80',velo:'ae100',ease:'ae'})[e]||e;let k=c.kf.find(k=>Math.abs(k.t-t)<.02);if(!k){k={t};c.kf.push(k)}Object.assign(k,{e,sc:+sc.toFixed(4)},extra)};
   const k=(m)=>s0*(1+m*a);
   switch(c.zt||'zin'){case'zin':put(u0,s0,'strong');put(u0+d,k(.45),'strong');break;case'zout':put(u0,k(.45),'strong');put(u0+d,s0,'strong');break;
     case'snap':put(u0,s0,'back');put(u0+d,k(.35),'strong');break;case'crash':put(u0,s0,'snap');put(u0+d*.35,k(.9),'strong');put(u0+d,k(.8),'ease');break;
@@ -761,8 +811,11 @@ CC.forEach(([k])=>{const i=$('cc-'+k),b=$('cck-'+k);if(b)b.onclick=()=>{const ko
 $('cctgt').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;ccG=b.dataset.g;[...$('cctgt').children].forEach(x=>x.classList.toggle('on',x===b));syncCC()};
 $('ccreset').onclick=()=>{snap();if(ccG==='adj'){const f=ccAdj();if(f)f.cc=CC0()}else if(ccG==='all')S.cc=CC0();else{const c=ccClip();if(c)delete c.cc}syncCC()};
 const bf=$('ccbefore');bf.onpointerdown=()=>{ccOff=true};bf.onpointerup=bf.onpointerleave=()=>{ccOff=false};
-out.addEventListener('pointerdown',e=>{if(sel&&sel.k==='c'){const c=S.clips.find(c=>c.id===sel.id);if(!c)return;const r=out.getBoundingClientRect(),px=(e.clientX-r.left)/r.width-.5,py=(e.clientY-r.top)/r.height-.5;snap();
+let zdr=false;out.addEventListener('pointermove',e=>{if(!zdr||!sel||sel.k!=='c')return;const c=S.clips.find(c=>c.id===sel.id);if(!c||c.mask?.t)return;const r=out.getBoundingClientRect();c.zp={x:+clamp((e.clientX-r.left)/r.width-.5,-.5,.5).toFixed(2),y:+clamp((e.clientY-r.top)/r.height-.5,-.5,.5).toFixed(2)};updZpm()});
+addEventListener('pointerup',()=>{if(zdr){zdr=false;renderInsp()}});
+out.addEventListener('pointerdown',e=>{if(!sel||sel.k==='m'){layout();const [cc]=clipAt(T);if(cc)sel={k:'c',id:cc.id}}if(sel&&sel.k==='c'){zdr=true;const c=S.clips.find(c=>c.id===sel.id);if(!c)return;const r=out.getBoundingClientRect(),px=(e.clientX-r.left)/r.width-.5,py=(e.clientY-r.top)/r.height-.5;snap();
     if(c.mask?.t){setProp(c,'mx',+clamp(px,-.6,.6).toFixed(2));setProp(c,'my',+clamp(py,-.6,.6).toFixed(2))}else c.zp={x:+clamp(px,-.5,.5).toFixed(2),y:+clamp(py,-.5,.5).toFixed(2)};renderInsp();return}if(!sel||sel.k!=='f')return;const f=S.fx.find(f=>f.id===sel.id);if(!f||FX[f.t][3]!=='ae')return;const r=out.getBoundingClientRect();snap();f.ax=+clamp((e.clientX-r.left)/r.width-.5,-.5,.5).toFixed(2);f.ay=+clamp((e.clientY-r.top)/r.height-.5,-.5,.5).toFixed(2);renderInsp()});
+$('zbtn').onclick=()=>zoomPop();
 $('presets').innerHTML=Object.keys(PRE).map(p=>`<button class="btn" data-p="${p}">${p}</button>`).join('');
 $('presets').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;snap();const v=Object.assign(CC0(),PRE[b.dataset.p]);if(ccG==='adj'){const f=ccAdj();if(!f)return syncCC();f.cc=v}else if(ccG==='all')S.cc=v;else{const c=ccClip();if(!c)return syncCC();c.cc=v}syncCC()};syncCC();
 $('undo').onclick=()=>{const s=undoS.pop();if(!s)return;redoS.push(JSON.stringify(S));S=JSON.parse(s);syncCC();renderTL()};
@@ -776,7 +829,7 @@ addEventListener('dragover',e=>{e.preventDefault();$('scroller').classList.toggl
   if(e.dataTransfer.files.length)importFiles([...e.dataTransfer.files])});
 // ---------- keys ----------
 document.addEventListener('keydown',e=>{if(e.target.matches('input[type=text],textarea,input[type=number]'))return;if(e.target.matches('select'))return;
-  const k=e.key.toLowerCase();if(e.code==='Space'){e.preventDefault();setPlay(!playing)}else if(k==='s'&&!e.ctrlKey)split();else if(k==='q')trimTo('l');else if(k==='w')trimTo('r');else if(k==='k')keyAll();
+  const k=e.key.toLowerCase();if(e.code==='Space'){e.preventDefault();setPlay(!playing)}else if(k==='s'&&!e.ctrlKey)split();else if(k==='q')trimTo('l');else if(k==='w')trimTo('r');else if(k==='k')keyAll();else if(k==='z'&&!e.ctrlKey&&!e.metaKey)zoomPop();
   else if(k==='b'){snap();S.beats.push(+T.toFixed(3));S.beats.sort((a,b)=>a-b);renderTL()}else if(k==='delete'||k==='backspace')delSel();
   else if((e.ctrlKey||e.metaKey)&&k==='z'){e.preventDefault();e.shiftKey?$('redo').click():$('undo').click()}else if((e.ctrlKey||e.metaKey)&&k==='y')$('redo').click();
   else if(k==='arrowright'){T=Math.min(total(),T+1/30)}else if(k==='arrowleft'){T=Math.max(0,T-1/30)}else if(k==='home')T=0});
